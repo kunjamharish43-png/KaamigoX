@@ -1,11 +1,8 @@
 
-<?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- केवल Speech to Text के लिए माइक्रोफोन -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
 
-    <!-- Speech Recognition Service की उपलब्धता जाँचने के लिए -->
     <queries>
         <intent>
             <action android:name="android.speech.RecognitionService" />
