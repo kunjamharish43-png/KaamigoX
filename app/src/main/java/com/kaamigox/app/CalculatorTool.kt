@@ -11,13 +11,13 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.foundation.text.KeyboardOptions
 import kotlin.math.*
 
 private val CalcOrange = Color(0xFFFF7A18)
@@ -36,18 +36,21 @@ fun CalculatorTool() {
 
     var amount by remember { mutableStateOf("") }
     var rate by remember { mutableStateOf("18") }
+    var gstIncluded by remember { mutableStateOf(false) }
 
     var discountAmount by remember { mutableStateOf("") }
     var discountRate by remember { mutableStateOf("10") }
 
-    var gstIncluded by remember { mutableStateOf(false) }
+    var loanAmount by remember { mutableStateOf("500000") }
+    var interestRate by remember { mutableStateOf("10") }
+    var loanTenure by remember { mutableStateOf("5") }
+    var tenureUnit by remember { mutableStateOf("Years") }
 
     fun formatNumber(value: Double): String {
         if (!value.isFinite()) return "Error"
         if (value == 0.0) return "0"
-        return if (value % 1.0 == 0.0 &&
-            abs(value) < 1e15
-        ) {
+
+        return if (value % 1.0 == 0.0 && abs(value) < 1e15) {
             value.toLong().toString()
         } else {
             String.format(java.util.Locale.US, "%.8f", value)
@@ -58,7 +61,6 @@ fun CalculatorTool() {
 
     fun press(value: String) {
         when (value) {
-
             "C" -> {
                 display = "0"
                 expression = ""
@@ -103,9 +105,7 @@ fun CalculatorTool() {
                     "+" -> firstNumber + second
                     "-" -> firstNumber - second
                     "×" -> firstNumber * second
-                    "÷" -> if (second != 0.0) {
-                        firstNumber / second
-                    } else null
+                    "÷" -> if (second != 0.0) firstNumber / second else null
                     else -> second
                 }
 
@@ -163,10 +163,7 @@ fun CalculatorTool() {
     }
 
     val modes = listOf(
-        "Basic",
-        "Scientific",
-        "Discount",
-        "GST"
+        "Basic", "Scientific", "Discount", "GST", "EMI"
     )
 
     Column(
@@ -177,8 +174,6 @@ fun CalculatorTool() {
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-
-        // Header
 
         Column {
             Text(
@@ -202,8 +197,6 @@ fun CalculatorTool() {
             )
         }
 
-        // Mode Selector
-
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -211,19 +204,15 @@ fun CalculatorTool() {
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             modes.forEach { item ->
-                val selected = mode == item
-
                 Button(
-                    onClick = {
-                        mode = item
-                    },
+                    onClick = { mode = item },
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = if (selected) {
+                        containerColor = if (mode == item) {
                             CalcOrange
                         } else {
                             MaterialTheme.colorScheme.surfaceVariant
                         },
-                        contentColor = if (selected) {
+                        contentColor = if (mode == item) {
                             Color.White
                         } else {
                             MaterialTheme.colorScheme.onSurfaceVariant
@@ -239,8 +228,6 @@ fun CalculatorTool() {
         when (mode) {
 
             "Basic" -> {
-
-                // Display
 
                 Card(
                     modifier = Modifier.fillMaxWidth(),
@@ -267,8 +254,7 @@ fun CalculatorTool() {
                         Text(
                             expression,
                             color = Color.LightGray,
-                            fontSize = 17.sp,
-                            textAlign = TextAlign.End
+                            fontSize = 17.sp
                         )
 
                         Spacer(Modifier.height(10.dp))
@@ -278,7 +264,6 @@ fun CalculatorTool() {
                             color = Color.White,
                             fontSize = 40.sp,
                             fontWeight = FontWeight.Bold,
-                            textAlign = TextAlign.End,
                             maxLines = 1
                         )
                     }
@@ -298,10 +283,8 @@ fun CalculatorTool() {
                         horizontalArrangement = Arrangement.spacedBy(9.dp)
                     ) {
                         row.forEach { key ->
-
                             val special = key in listOf(
-                                "C", "⌫", "%", "÷",
-                                "×", "-", "+", "="
+                                "C", "⌫", "%", "÷", "×", "-", "+", "="
                             )
 
                             Button(
@@ -317,7 +300,7 @@ fun CalculatorTool() {
                                         else -> MaterialTheme.colorScheme.surfaceVariant
                                     },
                                     contentColor = if (
-                                        special || key == "="
+                                        special
                                     ) Color.White
                                     else MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -354,11 +337,7 @@ fun CalculatorTool() {
                             .padding(22.dp),
                         horizontalAlignment = Alignment.End
                     ) {
-                        Text(
-                            expression,
-                            color = Color.LightGray,
-                            fontSize = 16.sp
-                        )
+                        Text(expression, color = Color.LightGray)
 
                         Spacer(Modifier.height(14.dp))
 
@@ -388,14 +367,14 @@ fun CalculatorTool() {
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         row.forEach { key ->
+                            val scientificKey = key in listOf(
+                                "sin", "cos", "tan", "√", "x²",
+                                "1/x", "log", "ln", "π", "e"
+                            )
+
                             Button(
                                 onClick = {
-                                    if (key in listOf(
-                                            "sin", "cos", "tan",
-                                            "√", "x²", "1/x",
-                                            "log", "ln", "π", "e"
-                                        )
-                                    ) {
+                                    if (scientificKey) {
                                         scientific(key)
                                     } else {
                                         press(key)
@@ -406,25 +385,13 @@ fun CalculatorTool() {
                                     .height(58.dp),
                                 shape = RoundedCornerShape(15.dp),
                                 colors = ButtonDefaults.buttonColors(
-                                    containerColor = if (
-                                        key in listOf(
-                                            "sin", "cos", "tan",
-                                            "√", "x²", "1/x",
-                                            "log", "ln", "π", "e"
-                                        )
-                                    ) {
-                                        Color(0xFF343945)
-                                    } else if (key == "=") {
-                                        CalcOrange
-                                    } else {
-                                        MaterialTheme.colorScheme.surfaceVariant
+                                    containerColor = when {
+                                        scientificKey -> Color(0xFF343945)
+                                        key == "=" -> CalcOrange
+                                        else -> MaterialTheme.colorScheme.surfaceVariant
                                     },
                                     contentColor = if (
-                                        key in listOf(
-                                            "sin", "cos", "tan",
-                                            "√", "x²", "1/x",
-                                            "log", "ln", "π", "e", "="
-                                        )
+                                        scientificKey || key == "="
                                     ) Color.White
                                     else MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -451,9 +418,7 @@ fun CalculatorTool() {
                         containerColor = Color(0xFF263C35)
                     )
                 ) {
-                    Column(
-                        modifier = Modifier.padding(22.dp)
-                    ) {
+                    Column(Modifier.padding(22.dp)) {
                         Text(
                             "अपनी छूट की गणना करें",
                             color = Color.White,
@@ -463,37 +428,20 @@ fun CalculatorTool() {
 
                         Spacer(Modifier.height(18.dp))
 
-                        Text(
+                        WhiteInput(
                             "Original Price (₹)",
-                            color = Color.White
-                        )
-
-                        OutlinedTextField(
-                            value = discountAmount,
-                            onValueChange = { discountAmount = it },
-                            modifier = Modifier.fillMaxWidth(),
-                            placeholder = { Text("जैसे 2000") },
-                            keyboardOptions = KeyboardOptions(
-                                keyboardType = KeyboardType.Decimal
-                            ),
-                            singleLine = true
+                            discountAmount,
+                            { discountAmount = it },
+                            "जैसे 2000"
                         )
 
                         Spacer(Modifier.height(14.dp))
 
-                        Text(
+                        WhiteInput(
                             "Discount (%)",
-                            color = Color.White
-                        )
-
-                        OutlinedTextField(
-                            value = discountRate,
-                            onValueChange = { discountRate = it },
-                            modifier = Modifier.fillMaxWidth(),
-                            keyboardOptions = KeyboardOptions(
-                                keyboardType = KeyboardType.Decimal
-                            ),
-                            singleLine = true
+                            discountRate,
+                            { discountRate = it },
+                            "जैसे 25"
                         )
 
                         val price = discountAmount.toDoubleOrNull()
@@ -509,15 +457,13 @@ fun CalculatorTool() {
 
                             ResultLine("Original Price", "₹${formatNumber(price)}")
                             ResultLine("Discount", "₹${formatNumber(saved)}")
+
                             HorizontalDivider(
                                 modifier = Modifier.padding(vertical = 12.dp),
                                 color = Color.LightGray
                             )
-                            Text(
-                                "FINAL PRICE",
-                                color = Color.LightGray,
-                                fontSize = 12.sp
-                            )
+
+                            Text("FINAL PRICE", color = Color.LightGray)
                             Text(
                                 "₹${formatNumber(finalPrice)}",
                                 color = Color.White,
@@ -549,9 +495,7 @@ fun CalculatorTool() {
                         containerColor = Color(0xFF29364C)
                     )
                 ) {
-                    Column(
-                        modifier = Modifier.padding(22.dp)
-                    ) {
+                    Column(Modifier.padding(22.dp)) {
                         Text(
                             "GST की गणना करें",
                             color = Color.White,
@@ -561,37 +505,20 @@ fun CalculatorTool() {
 
                         Spacer(Modifier.height(16.dp))
 
-                        Text(
+                        WhiteInput(
                             "Amount (₹)",
-                            color = Color.White
-                        )
-
-                        OutlinedTextField(
-                            value = amount,
-                            onValueChange = { amount = it },
-                            modifier = Modifier.fillMaxWidth(),
-                            placeholder = { Text("Amount डालें") },
-                            keyboardOptions = KeyboardOptions(
-                                keyboardType = KeyboardType.Decimal
-                            ),
-                            singleLine = true
+                            amount,
+                            { amount = it },
+                            "Amount डालें"
                         )
 
                         Spacer(Modifier.height(14.dp))
 
-                        Text(
+                        WhiteInput(
                             "GST Rate (%)",
-                            color = Color.White
-                        )
-
-                        OutlinedTextField(
-                            value = rate,
-                            onValueChange = { rate = it },
-                            modifier = Modifier.fillMaxWidth(),
-                            keyboardOptions = KeyboardOptions(
-                                keyboardType = KeyboardType.Decimal
-                            ),
-                            singleLine = true
+                            rate,
+                            { rate = it },
+                            "जैसे 18"
                         )
 
                         Spacer(Modifier.height(14.dp))
@@ -648,12 +575,7 @@ fun CalculatorTool() {
                                 color = Color.LightGray
                             )
 
-                            Text(
-                                "TOTAL AMOUNT",
-                                color = Color.LightGray,
-                                fontSize = 12.sp
-                            )
-
+                            Text("TOTAL AMOUNT", color = Color.LightGray)
                             Text(
                                 "₹${formatNumber(total)}",
                                 color = Color.White,
@@ -663,6 +585,182 @@ fun CalculatorTool() {
                         } else {
                             Text(
                                 "सही Amount और GST Rate डालें।",
+                                color = Color.White
+                            )
+                        }
+                    }
+                }
+            }
+
+            "EMI" -> {
+
+                Text(
+                    "LOAN & EMI PLANNER",
+                    color = CalcOrange,
+                    fontWeight = FontWeight.Bold
+                )
+
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(24.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = Color(0xFF202E42)
+                    )
+                ) {
+                    Column(Modifier.padding(20.dp)) {
+
+                        Text(
+                            "Calculate Your Loan EMI",
+                            color = Color.White,
+                            fontSize = 21.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+
+                        Text(
+                            "अपनी मासिक किस्त और कुल ब्याज जानें",
+                            color = Color.LightGray,
+                            fontSize = 13.sp
+                        )
+
+                        Spacer(Modifier.height(20.dp))
+
+                        WhiteInput(
+                            "Loan Amount (₹)",
+                            loanAmount,
+                            { loanAmount = it },
+                            "जैसे 500000"
+                        )
+
+                        Spacer(Modifier.height(14.dp))
+
+                        WhiteInput(
+                            "Annual Interest Rate (%)",
+                            interestRate,
+                            { interestRate = it },
+                            "जैसे 10"
+                        )
+
+                        Spacer(Modifier.height(14.dp))
+
+                        WhiteInput(
+                            "Loan Tenure",
+                            loanTenure,
+                            { loanTenure = it },
+                            "जैसे 5"
+                        )
+
+                        Spacer(Modifier.height(10.dp))
+
+                        Text(
+                            "Tenure Unit",
+                            color = Color.White,
+                            fontWeight = FontWeight.Bold
+                        )
+
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            FilterChip(
+                                selected = tenureUnit == "Years",
+                                onClick = { tenureUnit = "Years" },
+                                label = { Text("Years") }
+                            )
+
+                            FilterChip(
+                                selected = tenureUnit == "Months",
+                                onClick = { tenureUnit = "Months" },
+                                label = { Text("Months") }
+                            )
+                        }
+
+                        val principal = loanAmount.toDoubleOrNull()
+                        val annualRate = interestRate.toDoubleOrNull()
+                        val tenure = loanTenure.toDoubleOrNull()
+
+                        val months = if (tenure != null) {
+                            if (tenureUnit == "Years") tenure * 12 else tenure
+                        } else {
+                            0.0
+                        }
+
+                        val valid = principal != null &&
+                                annualRate != null &&
+                                tenure != null &&
+                                principal > 0 &&
+                                annualRate >= 0 &&
+                                annualRate <= 100 &&
+                                tenure > 0 &&
+                                months <= 1200 &&
+                                months % 1.0 == 0.0
+
+                        Spacer(Modifier.height(22.dp))
+
+                        if (valid) {
+                            val p = principal!!
+                            val r = annualRate!! / 1200.0
+                            val n = months.toInt()
+
+                            val emi = if (r == 0.0) {
+                                p / n
+                            } else {
+                                val factor = (1 + r).pow(n)
+                                p * r * factor / (factor - 1)
+                            }
+
+                            val totalPayment = emi * n
+                            val totalInterest = totalPayment - p
+
+                            Surface(
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(18.dp),
+                                color = Color(0xFF304B42)
+                            ) {
+                                Column(
+                                    modifier = Modifier.padding(18.dp)
+                                ) {
+                                    Text(
+                                        "YOUR MONTHLY EMI",
+                                        color = Color.LightGray,
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.Bold
+                                    )
+
+                                    Spacer(Modifier.height(8.dp))
+
+                                    Text(
+                                        "₹${formatNumber(emi)}",
+                                        color = Color.White,
+                                        fontSize = 30.sp,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
+                            }
+
+                            Spacer(Modifier.height(18.dp))
+
+                            ResultLine(
+                                "Loan Amount",
+                                "₹${formatNumber(p)}"
+                            )
+
+                            ResultLine(
+                                "Total Interest",
+                                "₹${formatNumber(totalInterest)}"
+                            )
+
+                            ResultLine(
+                                "Total Payment",
+                                "₹${formatNumber(totalPayment)}"
+                            )
+
+                            ResultLine(
+                                "Total Months",
+                                "$n Months"
+                            )
+
+                        } else {
+                            Text(
+                                "कृपया सही Loan Amount, Interest Rate और Tenure डालें।",
                                 color = Color.White
                             )
                         }
@@ -682,6 +780,45 @@ fun CalculatorTool() {
 }
 
 @Composable
+private fun WhiteInput(
+    label: String,
+    value: String,
+    onValueChange: (String) -> Unit,
+    placeholder: String
+) {
+    Text(
+        label,
+        color = Color.White,
+        fontWeight = FontWeight.Medium
+    )
+
+    OutlinedTextField(
+        value = value,
+        onValueChange = { input ->
+            if (input.isEmpty() ||
+                input.matches(Regex("^\\d*\\.?\\d*$"))
+            ) {
+                onValueChange(input)
+            }
+        },
+        modifier = Modifier.fillMaxWidth(),
+        placeholder = { Text(placeholder) },
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(
+            keyboardType = KeyboardType.Decimal
+        ),
+        colors = OutlinedTextFieldDefaults.colors(
+            focusedTextColor = Color.White,
+            unfocusedTextColor = Color.White,
+            focusedBorderColor = CalcOrange,
+            unfocusedBorderColor = Color.LightGray,
+            focusedLabelColor = CalcOrange,
+            cursorColor = CalcOrange
+        )
+    )
+}
+
+@Composable
 private fun ResultLine(
     label: String,
     value: String
@@ -692,12 +829,7 @@ private fun ResultLine(
             .padding(vertical = 5.dp),
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Text(
-            label,
-            color = Color.White,
-            fontSize = 14.sp
-        )
-
+        Text(label, color = Color.White, fontSize = 14.sp)
         Text(
             value,
             color = Color.White,
