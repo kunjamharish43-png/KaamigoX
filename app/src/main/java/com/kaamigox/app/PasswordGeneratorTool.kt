@@ -1,19 +1,30 @@
 
 package com.kaamigox.app
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.security.SecureRandom
 import kotlin.math.roundToInt
+
+private val SecurityNavy = Color(0xFF111827)
+private val SecurityCard = Color(0xFF1F2937)
+private val SecurityOrange = Color(0xFFFF8A32)
+private val SecurityMuted = Color(0xFF9CA3AF)
 
 @Composable
 fun PasswordGeneratorTool() {
@@ -66,146 +77,360 @@ fun PasswordGeneratorTool() {
         }
 
         password = result.joinToString("")
-        message = "Password तैयार है!"
+        message = "नया Password सफलतापूर्वक तैयार है"
     }
 
     val strength = when {
-        password.isEmpty() -> "अभी Password बनाएँ"
-        password.length >= 20 && selectedPools.size >= 3 -> "बहुत मजबूत"
-        password.length >= 14 && selectedPools.size >= 2 -> "मजबूत"
-        password.length >= 10 -> "मध्यम"
-        else -> "कमजोर"
+        password.isEmpty() -> "Not Generated"
+        password.length >= 20 && selectedPools.size >= 3 -> "VERY STRONG"
+        password.length >= 14 && selectedPools.size >= 2 -> "STRONG"
+        password.length >= 10 -> "MEDIUM"
+        else -> "WEAK"
     }
 
     val strengthColor = when (strength) {
-        "बहुत मजबूत" -> Color(0xFF168A45)
-        "मजबूत" -> Color(0xFF258A55)
-        "मध्यम" -> Color(0xFFE58A00)
-        "कमजोर" -> Color(0xFFD32F2F)
-        else -> MaterialTheme.colorScheme.secondary
+        "VERY STRONG" -> Color(0xFF22C55E)
+        "STRONG" -> Color(0xFF4ADE80)
+        "MEDIUM" -> Color(0xFFFBBF24)
+        "WEAK" -> Color(0xFFEF4444)
+        else -> SecurityMuted
+    }
+
+    val strengthProgress = when (strength) {
+        "VERY STRONG" -> 1f
+        "STRONG" -> 0.75f
+        "MEDIUM" -> 0.5f
+        "WEAK" -> 0.25f
+        else -> 0f
     }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .background(SecurityNavy)
             .verticalScroll(rememberScrollState())
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+            .padding(18.dp),
+        verticalArrangement = Arrangement.spacedBy(18.dp)
     ) {
-        Text(
-            "Password Generator",
-            fontSize = 26.sp,
-            color = MaterialTheme.colorScheme.primary
-        )
+        // Header
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    "SECURITY STUDIO",
+                    color = SecurityOrange,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 2.sp
+                )
+                Spacer(modifier = Modifier.height(5.dp))
+                Text(
+                    "Password Generator",
+                    color = Color.White,
+                    fontSize = 25.sp,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    "Create strong passwords instantly",
+                    color = SecurityMuted,
+                    fontSize = 13.sp
+                )
+            }
 
-        Text(
-            "अपना मजबूत और सुरक्षित Password बनाएँ",
-            fontSize = 15.sp
-        )
+            Box(
+                modifier = Modifier
+                    .size(52.dp)
+                    .background(
+                        SecurityOrange.copy(alpha = 0.15f),
+                        RoundedCornerShape(16.dp)
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
+                Text("🔐", fontSize = 27.sp)
+            }
+        }
 
+        // Password Display
         Card(
             modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(22.dp),
             colors = CardDefaults.cardColors(
-                containerColor = Color(0xFFFFF3E8)
+                containerColor = SecurityCard
             )
         ) {
             Column(
-                modifier = Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(18.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
-                Text("Password Length", fontSize = 18.sp)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        "YOUR PASSWORD",
+                        color = SecurityMuted,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 1.5.sp,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Text(
+                        "${password.length} CHARACTERS",
+                        color = SecurityOrange,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(
+                            SecurityNavy,
+                            RoundedCornerShape(14.dp)
+                        )
+                        .border(
+                            1.dp,
+                            Color.White.copy(alpha = 0.08f),
+                            RoundedCornerShape(14.dp)
+                        )
+                        .padding(16.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = if (password.isEmpty())
+                            "Your password will appear here"
+                        else password,
+                        color = if (password.isEmpty())
+                            SecurityMuted else Color.White,
+                        fontSize = 17.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        textAlign = TextAlign.Center
+                    )
+                }
 
                 Text(
-                    "${length.roundToInt()} Characters",
-                    fontSize = 24.sp,
-                    color = MaterialTheme.colorScheme.primary
+                    "PASSWORD STRENGTH",
+                    color = SecurityMuted,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 1.sp
                 )
 
-                Slider(
-                    value = length,
-                    onValueChange = { length = it.roundToInt().toFloat() },
-                    valueRange = 8f..64f,
-                    steps = 55
-                )
-            }
-        }
-
-        Text("Password Options", fontSize = 20.sp)
-
-        Card(modifier = Modifier.fillMaxWidth()) {
-            Column(modifier = Modifier.padding(12.dp)) {
-                Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                    Checkbox(
-                        checked = uppercase,
-                        onCheckedChange = { uppercase = it }
-                    )
-                    Text("Capital Letters (A-Z)")
-                }
-
-                Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                    Checkbox(
-                        checked = lowercase,
-                        onCheckedChange = { lowercase = it }
-                    )
-                    Text("Small Letters (a-z)")
-                }
-
-                Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                    Checkbox(
-                        checked = numbers,
-                        onCheckedChange = { numbers = it }
-                    )
-                    Text("Numbers (0-9)")
-                }
-
-                Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                    Checkbox(
-                        checked = symbols,
-                        onCheckedChange = { symbols = it }
-                    )
-                    Text("Special Symbols (!@#$)")
-                }
-            }
-        }
-
-        Button(
-            onClick = { generatePassword() },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(54.dp)
-        ) {
-            Text("Generate Password", fontSize = 18.sp)
-        }
-
-        if (password.isNotEmpty()) {
-            Card(modifier = Modifier.fillMaxWidth()) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(5.dp)
                 ) {
-                    Text("Your Password", fontSize = 18.sp)
+                    repeat(4) { index ->
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(6.dp)
+                                .background(
+                                    if (index < strengthProgress * 4)
+                                        strengthColor
+                                    else Color(0xFF374151),
+                                    RoundedCornerShape(10.dp)
+                                )
+                        )
+                    }
+                }
 
-                    Text(
-                        password,
-                        fontSize = 20.sp,
-                        color = MaterialTheme.colorScheme.primary
-                    )
+                Text(
+                    strength,
+                    color = strengthColor,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 13.sp
+                )
 
-                    Text(
-                        "Strength: $strength",
-                        color = strengthColor,
-                        fontSize = 16.sp
-                    )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Button(
+                        onClick = { generatePassword() },
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(50.dp),
+                        shape = RoundedCornerShape(13.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = SecurityOrange,
+                            contentColor = SecurityNavy
+                        )
+                    ) {
+                        Text(
+                            "↻  Generate",
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
 
                     OutlinedButton(
                         onClick = {
-                            clipboard.setText(AnnotatedString(password))
-                            message = "Password Copy हो गया!"
+                            if (password.isNotEmpty()) {
+                                clipboard.setText(AnnotatedString(password))
+                                message = "Password Copy हो गया!"
+                            } else {
+                                message = "पहले Password Generate करें"
+                            }
                         },
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(50.dp),
+                        shape = RoundedCornerShape(13.dp),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            contentColor = Color.White
+                        ),
+                        border = androidx.compose.foundation.BorderStroke(
+                            1.dp,
+                            SecurityOrange
+                        )
                     ) {
-                        Text("Copy Password")
+                        Text("▢  Copy", fontWeight = FontWeight.Bold)
                     }
+                }
+            }
+        }
+
+        // Length Setting
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(20.dp),
+            colors = CardDefaults.cardColors(
+                containerColor = SecurityCard
+            )
+        ) {
+            Column(
+                modifier = Modifier.padding(18.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Text(
+                    "PASSWORD LENGTH",
+                    color = Color.White,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 14.sp
+                )
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        "${length.roundToInt()}",
+                        color = SecurityOrange,
+                        fontSize = 32.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text("Characters", color = SecurityMuted)
+                    Spacer(modifier = Modifier.weight(1f))
+                    Text("8 – 64", color = SecurityMuted, fontSize = 12.sp)
+                }
+
+                Slider(
+                    value = length,
+                    onValueChange = {
+                        length = it.roundToInt().toFloat()
+                    },
+                    valueRange = 8f..64f,
+                    steps = 55,
+                    colors = SliderDefaults.colors(
+                        thumbColor = SecurityOrange,
+                        activeTrackColor = SecurityOrange,
+                        inactiveTrackColor = Color(0xFF4B5563)
+                    )
+                )
+            }
+        }
+
+        // Character Options
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(20.dp),
+            colors = CardDefaults.cardColors(
+                containerColor = SecurityCard
+            )
+        ) {
+            Column(
+                modifier = Modifier.padding(18.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(
+                    "CHARACTER OPTIONS",
+                    color = Color.White,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold
+                )
+
+                Text(
+                    "Choose what your password contains",
+                    color = SecurityMuted,
+                    fontSize = 12.sp
+                )
+
+                SecurityOption(
+                    title = "Uppercase Letters",
+                    subtitle = "A B C D ... Z",
+                    symbol = "Aa",
+                    checked = uppercase,
+                    onCheckedChange = { uppercase = it }
+                )
+
+                SecurityOption(
+                    title = "Lowercase Letters",
+                    subtitle = "a b c d ... z",
+                    symbol = "ab",
+                    checked = lowercase,
+                    onCheckedChange = { lowercase = it }
+                )
+
+                SecurityOption(
+                    title = "Numbers",
+                    subtitle = "0 1 2 3 ... 9",
+                    symbol = "123",
+                    checked = numbers,
+                    onCheckedChange = { numbers = it }
+                )
+
+                SecurityOption(
+                    title = "Special Symbols",
+                    subtitle = "! @ # $ % & ...",
+                    symbol = "#!",
+                    checked = symbols,
+                    onCheckedChange = { symbols = it }
+                )
+            }
+        }
+
+        // Security Note
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(16.dp),
+            colors = CardDefaults.cardColors(
+                containerColor = Color(0xFF172B28)
+            )
+        ) {
+            Row(
+                modifier = Modifier.padding(15.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text("🛡️", fontSize = 23.sp)
+                Spacer(modifier = Modifier.width(12.dp))
+                Column {
+                    Text(
+                        "Security Tip",
+                        color = Color(0xFF4ADE80),
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 14.sp
+                    )
+                    Text(
+                        "Use a unique password for every account. Never share your password with anyone.",
+                        color = Color(0xFFD1D5DB),
+                        fontSize = 12.sp
+                    )
                 }
             }
         }
@@ -213,14 +438,77 @@ fun PasswordGeneratorTool() {
         if (message.isNotEmpty()) {
             Text(
                 message,
-                color = MaterialTheme.colorScheme.primary
+                color = SecurityOrange,
+                fontSize = 13.sp,
+                modifier = Modifier.fillMaxWidth(),
+                textAlign = TextAlign.Center
             )
         }
 
-        Text(
-            "सुझाव: अपने Password को किसी के साथ साझा न करें।",
-            fontSize = 13.sp,
-            color = MaterialTheme.colorScheme.secondary
+        Spacer(modifier = Modifier.height(12.dp))
+    }
+}
+
+@Composable
+private fun SecurityOption(
+    title: String,
+    subtitle: String,
+    symbol: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(
+                SecurityNavy,
+                RoundedCornerShape(13.dp)
+            )
+            .padding(horizontal = 12.dp, vertical = 7.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = Modifier
+                .size(42.dp)
+                .background(
+                    SecurityOrange.copy(alpha = 0.13f),
+                    RoundedCornerShape(11.dp)
+                ),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                symbol,
+                color = SecurityOrange,
+                fontWeight = FontWeight.Bold,
+                fontSize = 13.sp
+            )
+        }
+
+        Spacer(modifier = Modifier.width(12.dp))
+
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                title,
+                color = Color.White,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.SemiBold
+            )
+            Text(
+                subtitle,
+                color = SecurityMuted,
+                fontSize = 11.sp
+            )
+        }
+
+        Switch(
+            checked = checked,
+            onCheckedChange = onCheckedChange,
+            colors = SwitchDefaults.colors(
+                checkedThumbColor = Color.White,
+                checkedTrackColor = SecurityOrange,
+                uncheckedThumbColor = SecurityMuted,
+                uncheckedTrackColor = Color(0xFF4B5563)
+            )
         )
     }
 }
