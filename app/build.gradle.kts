@@ -1,11 +1,11 @@
 
-val releaseKeystorePath = System.getenv("KEYSTORE_FILE")
-
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
 }
+
+val releaseKeystorePath = System.getenv("KEYSTORE_FILE")
 
 android {
     namespace = "com.kaamigox.app"
