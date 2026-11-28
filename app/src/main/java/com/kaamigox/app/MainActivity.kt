@@ -11,7 +11,6 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -71,6 +70,9 @@ fun KaamigoApp() {
             ToolItem("PDF Merger", Icons.Filled.Description),
             ToolItem("PDF Splitter", Icons.Filled.CallSplit),
             ToolItem("PDF Lock / Unlock", Icons.Filled.Lock)
+        ),
+        "Document Tools" to listOf(
+            ToolItem("Magic Document Studio", Icons.Filled.DocumentScanner)
         ),
         "Image Tools" to listOf(
             ToolItem("Image Compressor", Icons.Filled.Compress),
@@ -150,6 +152,12 @@ fun KaamigoApp() {
                     "Image Translator" -> ImageTranslatorTool()
                     "Text to PDF" -> TextToPdfTool()
                     "PDF to Text" -> PdfToTextTool()
+
+                    "Magic Document Studio" -> MagicDocumentStudio(
+                        onBack = {
+                            selectedTool = ""
+                        }
+                    )
                 }
             }
         } else {
@@ -209,7 +217,7 @@ fun KaamigoApp() {
                                 Spacer(Modifier.height(18.dp))
 
                                 Text(
-                                    "19 Useful Tools",
+                                    "20 Useful Tools",
                                     color = Color.White,
                                     fontSize = 19.sp,
                                     fontWeight = FontWeight.Bold
