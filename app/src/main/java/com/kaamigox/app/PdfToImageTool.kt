@@ -736,7 +736,7 @@ fun PdfToImageTool() {
 
                                     Text(
                                         "$pageCount पेज ZIP फाइल में तैयार हैं।",
-                                        color = PDFMuted,
+                                        color = P2IMuted,
                                         fontSize = 13.sp
                                     )
 
@@ -769,7 +769,7 @@ fun PdfToImageTool() {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     colors = CardDefaults.cardColors(
-                        containerColor = PDFCard
+                        containerColor = P2ICard.copy(alpha = 0.8f)
                     ),
                     shape = RoundedCornerShape(16.dp)
                 ) {
