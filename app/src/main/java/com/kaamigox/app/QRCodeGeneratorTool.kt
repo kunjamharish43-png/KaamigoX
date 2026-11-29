@@ -7,20 +7,32 @@ import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.EncodeHintType
 import com.google.zxing.qrcode.QRCodeWriter
+
+private val QRNavy = Color(0xFF0B1220)
+private val QRCard = Color(0xFF172337)
+private val QROrange = Color(0xFFFF8A32)
+private val QRMuted = Color(0xFF9BAAC0)
+private val QRWhite = Color(0xFFF5F7FA)
 
 @Composable
 fun QRCodeGeneratorTool() {
@@ -29,10 +41,12 @@ fun QRCodeGeneratorTool() {
     var inputText by remember { mutableStateOf("") }
     var qrBitmap by remember { mutableStateOf<Bitmap?>(null) }
     var message by remember { mutableStateOf("") }
+    var isError by remember { mutableStateOf(false) }
 
     fun generateQR() {
         if (inputText.isBlank()) {
             message = "कृपया पहले Text या Website URL लिखें।"
+            isError = true
             qrBitmap = null
             return
         }
@@ -72,16 +86,20 @@ fun QRCodeGeneratorTool() {
             }
 
             qrBitmap = bitmap
-            message = "आपका QR Code तैयार है!"
+            message = "आपका QR Code सफलतापूर्वक तैयार है!"
+            isError = false
+
         } catch (e: Exception) {
             qrBitmap = null
-            message = "QR Code नहीं बन पाया। दोबारा कोशिश करें।"
+            message = "QR Code नहीं बन पाया। कृपया छोटा Text या दूसरा Link आजमाएँ।"
+            isError = true
         }
     }
 
     fun saveQR(bitmap: Bitmap) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
             message = "Gallery Save के लिए Android 10 या नया संस्करण चाहिए।"
+            isError = true
             return
         }
 
@@ -106,6 +124,7 @@ fun QRCodeGeneratorTool() {
 
             if (uri == null) {
                 message = "QR Code Save नहीं हो पाया।"
+                isError = true
                 return
             }
 
@@ -114,113 +133,367 @@ fun QRCodeGeneratorTool() {
             if (output == null) {
                 context.contentResolver.delete(uri, null, null)
                 message = "फाइल सेव नहीं हो पाई।"
+                isError = true
                 return
             }
 
-            output.use {
+            val savedSuccessfully = output.use {
                 bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)
+            }
+
+            if (!savedSuccessfully) {
+                context.contentResolver.delete(uri, null, null)
+                message = "PNG फाइल तैयार नहीं हो पाई।"
+                isError = true
+                return
             }
 
             values.clear()
             values.put(MediaStore.Images.Media.IS_PENDING, 0)
+
             context.contentResolver.update(uri, values, null, null)
 
             message = "QR Code Gallery में Save हो गया!"
+            isError = false
+
         } catch (e: Exception) {
             message = "Save करने में समस्या हुई। दोबारा कोशिश करें।"
+            isError = true
         }
     }
 
-    Column(
+    Box(
         modifier = Modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+            .background(
+                Brush.verticalGradient(
+                    colors = listOf(
+                        QRNavy,
+                        Color(0xFF101C30),
+                        QRNavy
+                    )
+                )
+            )
     ) {
-        Text(
-            "QR Code Generator",
-            fontSize = 26.sp,
-            color = MaterialTheme.colorScheme.primary
-        )
-
-        Text("Text या Website का QR Code बनाएँ")
-
-        OutlinedTextField(
-            value = inputText,
-            onValueChange = {
-                inputText = it
-                message = ""
-                qrBitmap = null
-            },
+        Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .height(150.dp),
-            label = { Text("Text या Website URL") },
-            placeholder = {
-                Text("यहाँ अपना Text या Link लिखें...")
-            }
-        )
-
-        Button(
-            onClick = { generateQR() },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(54.dp)
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(18.dp),
+            verticalArrangement = Arrangement.spacedBy(18.dp)
         ) {
-            Text("Generate QR Code", fontSize = 18.sp)
-        }
 
-        qrBitmap?.let { bitmap ->
-            Card(modifier = Modifier.fillMaxWidth()) {
-                Column(
+            // Header
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Box(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                        .size(76.dp)
+                        .background(
+                            QROrange.copy(alpha = 0.15f),
+                            RoundedCornerShape(24.dp)
+                        ),
+                    contentAlignment = Alignment.Center
                 ) {
-                    Text("Your QR Code", fontSize = 20.sp)
+                    Text(
+                        "▦",
+                        fontSize = 48.sp,
+                        color = QROrange,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
 
-                    Image(
-                        bitmap = bitmap.asImageBitmap(),
-                        contentDescription = "Generated QR Code",
-                        modifier = Modifier.size(260.dp)
+                Spacer(modifier = Modifier.height(14.dp))
+
+                Text(
+                    "QR DESIGN STUDIO",
+                    fontSize = 25.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = QRWhite
+                )
+
+                Spacer(modifier = Modifier.height(6.dp))
+
+                Text(
+                    "Create • Preview • Save",
+                    fontSize = 14.sp,
+                    color = QRMuted
+                )
+            }
+
+            // Input Card
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(22.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = QRCard
+                )
+            ) {
+                Column(
+                    modifier = Modifier.padding(18.dp),
+                    verticalArrangement = Arrangement.spacedBy(13.dp)
+                ) {
+                    Text(
+                        "01  |  YOUR CONTENT",
+                        color = QROrange,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+
+                    Text(
+                        "क्या बनाना चाहते हैं?",
+                        color = QRWhite,
+                        fontSize = 19.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+
+                    Text(
+                        "अपना Text, Message या Website Link नीचे लिखें।",
+                        color = QRMuted,
+                        fontSize = 13.sp
+                    )
+
+                    OutlinedTextField(
+                        value = inputText,
+                        onValueChange = {
+                            inputText = it
+                            qrBitmap = null
+                            message = ""
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(145.dp),
+                        placeholder = {
+                            Text(
+                                "उदाहरण:\nhttps://example.com",
+                                color = QRMuted
+                            )
+                        },
+                        label = {
+                            Text("Text या Website URL")
+                        },
+                        minLines = 4,
+                        shape = RoundedCornerShape(14.dp),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedTextColor = QRWhite,
+                            unfocusedTextColor = QRWhite,
+                            focusedBorderColor = QROrange,
+                            unfocusedBorderColor = QRMuted.copy(alpha = 0.5f),
+                            focusedLabelColor = QROrange,
+                            unfocusedLabelColor = QRMuted,
+                            cursorColor = QROrange
+                        )
+                    )
+
+                    Text(
+                        "${inputText.length} Characters",
+                        modifier = Modifier.fillMaxWidth(),
+                        color = QRMuted,
+                        fontSize = 12.sp,
+                        textAlign = TextAlign.End
                     )
 
                     Button(
-                        onClick = { saveQR(bitmap) },
-                        modifier = Modifier.fillMaxWidth()
+                        onClick = { generateQR() },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(54.dp),
+                        shape = RoundedCornerShape(15.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = QROrange,
+                            contentColor = Color.Black
+                        )
                     ) {
-                        Text("Save QR Code to Gallery")
+                        Text(
+                            "✦  Generate QR Code",
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Bold
+                        )
                     }
                 }
             }
-        }
 
-        if (message.isNotEmpty()) {
-            Text(
-                message,
-                color = MaterialTheme.colorScheme.primary
-            )
-        }
+            // QR Preview
+            qrBitmap?.let { bitmap ->
 
-        OutlinedButton(
-            onClick = {
-                inputText = ""
-                qrBitmap = null
-                message = ""
-            },
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text("Clear All")
-        }
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(22.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = QRCard
+                    )
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(18.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(14.dp)
+                    ) {
 
-        Text(
-            "QR Code आपके फोन पर Offline बनाया जाता है।",
-            fontSize = 13.sp,
-            color = MaterialTheme.colorScheme.secondary
-        )
+                        Text(
+                            "02  |  QR PREVIEW",
+                            modifier = Modifier.fillMaxWidth(),
+                            color = QROrange,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+
+                        Text(
+                            "Your QR Code is Ready!",
+                            color = QRWhite,
+                            fontSize = 20.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+
+                        Text(
+                            "Scan करके अपना Content खोलें",
+                            color = QRMuted,
+                            fontSize = 13.sp
+                        )
+
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .background(
+                                    Color.White,
+                                    RoundedCornerShape(18.dp)
+                                )
+                                .padding(16.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Image(
+                                bitmap = bitmap.asImageBitmap(),
+                                contentDescription = "Generated QR Code",
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .aspectRatio(1f)
+                                    .padding(4.dp)
+                            )
+                        }
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                "✓  QR Code Generated",
+                                color = Color(0xFF4ADE80),
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
+
+                        Button(
+                            onClick = { saveQR(bitmap) },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(54.dp),
+                            shape = RoundedCornerShape(15.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = QROrange,
+                                contentColor = Color.Black
+                            )
+                        ) {
+                            Text(
+                                "↓  Save QR to Gallery",
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                    }
+                }
+            }
+
+            // Message
+            if (message.isNotEmpty()) {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(14.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = if (isError) {
+                            Color(0xFF3B2028)
+                        } else {
+                            Color(0xFF17372D)
+                        }
+                    )
+                ) {
+                    Text(
+                        message,
+                        modifier = Modifier.padding(15.dp),
+                        color = if (isError) {
+                            Color(0xFFFF8585)
+                        } else {
+                            Color(0xFF6EE7A0)
+                        },
+                        fontSize = 14.sp
+                    )
+                }
+            }
+
+            // Clear Button
+            OutlinedButton(
+                onClick = {
+                    inputText = ""
+                    qrBitmap = null
+                    message = ""
+                    isError = false
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(50.dp),
+                shape = RoundedCornerShape(15.dp),
+                colors = ButtonDefaults.outlinedButtonColors(
+                    contentColor = QRWhite
+                )
+            ) {
+                Text(
+                    "✕  Clear All",
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.SemiBold
+                )
+            }
+
+            // Footer
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = QRCard.copy(alpha = 0.75f)
+                )
+            ) {
+                Row(
+                    modifier = Modifier.padding(15.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Text(
+                        "⚡",
+                        fontSize = 24.sp
+                    )
+
+                    Column {
+                        Text(
+                            "100% Offline Generation",
+                            color = QRWhite,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+
+                        Text(
+                            "QR Code आपके फोन पर ही बनाया जाता है।",
+                            color = QRMuted,
+                            fontSize = 12.sp
+                        )
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(10.dp))
+        }
     }
 }
