@@ -1,10 +1,6 @@
 
 package com.kaamigox.app
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import kotlin.math.roundToInt
-import java.io.ByteArrayOutputStream
+
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
@@ -30,6 +26,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
+import kotlin.math.roundToInt
 
 private val IRXBackground = Color(0xFF0B1020)
 private val IRXCard = Color(0xFF151E32)
@@ -217,8 +214,6 @@ fun ImageResizerTool() {
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-
-        // Header
         Column(
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
