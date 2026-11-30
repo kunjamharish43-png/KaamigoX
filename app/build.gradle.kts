@@ -3,6 +3,7 @@ plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
+    id("com.google.gms.google-services")
 }
 
 val releaseKeystorePath = System.getenv("KEYSTORE_FILE")
@@ -86,10 +87,9 @@ dependencies {
 
     implementation("com.google.android.gms:play-services-mlkit-document-scanner:16.0.0")
 
-    // Firebase AI Logic - Gemini
+    // Firebase AI Logic
     implementation(platform("com.google.firebase:firebase-bom:35.2.0"))
     implementation("com.google.firebase:firebase-ai")
 
-    // App Check Debug Provider (development only)
     debugImplementation("com.google.firebase:firebase-appcheck-debug")
 }
