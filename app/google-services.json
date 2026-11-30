@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "568260406826",
+    "project_id": "kaamigox-42b7c",
+    "storage_bucket": "kaamigox-42b7c.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:568260406826:android:2fefb58ff3d2796bc21d53",
+        "android_client_info": {
+          "package_name": "com.kaamigox.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB_kwux4YDz5oGMaYQWGfMonfGUFZKqMBI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
