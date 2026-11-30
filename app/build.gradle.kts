@@ -3,7 +3,7 @@ plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
-    id("com.google.gms.google-services")
+    id("com.google.gms.google-services") version "4.6.0"
 }
 
 val releaseKeystorePath = System.getenv("KEYSTORE_FILE")
@@ -16,6 +16,7 @@ android {
         applicationId = "com.kaamigox.app"
         minSdk = 24
         targetSdk = 35
+
         versionCode = 1
         versionName = "1.0"
 
@@ -87,9 +88,12 @@ dependencies {
 
     implementation("com.google.android.gms:play-services-mlkit-document-scanner:16.0.0")
 
-    // Firebase AI Logic
+    // Firebase Android BoM
     implementation(platform("com.google.firebase:firebase-bom:35.2.0"))
+
+    // Firebase AI Logic - Gemini
     implementation("com.google.firebase:firebase-ai")
 
-    debugImplementation("com.google.firebase:firebase-appcheck-debug")
+    // Firebase App Check - Debug Provider (development/testing)
+    implementation("com.google.firebase:firebase-appcheck-debug")
 }
