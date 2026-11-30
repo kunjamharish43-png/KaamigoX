@@ -200,11 +200,8 @@ fun KaamigoApp() {
                         }
                     )
 
-                    "AI Voice Assistant" -> AIVoiceAssistantScreen(
-                        onBack = {
-                            selectedTool = ""
-                        }
-                    )
+                    // Gemini AI Assistant
+                    "AI Voice Assistant" -> GeminiAssistantScreen()
                 }
             }
 
@@ -874,7 +871,8 @@ fun ToolCard(
     }
 }
 
-// AI Assistant Initial Screen
+// Old placeholder screen kept unchanged.
+// GeminiAssistantScreen is now used in the navigation above.
 @Composable
 private fun AIVoiceAssistantScreen(
     onBack: () -> Unit
