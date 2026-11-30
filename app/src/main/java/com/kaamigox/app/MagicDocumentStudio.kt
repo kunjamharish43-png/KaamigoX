@@ -12,7 +12,6 @@ import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -355,9 +354,9 @@ fun MagicDocumentStudio(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    MDSFeatureChip("AUTO CROP")
-                    MDSFeatureChip("MULTI PAGE")
-                    MDSFeatureChip("PDF")
+                    MDSFeatureChip("AUTO CROP", Modifier.weight(1f))
+                    MDSFeatureChip("MULTI PAGE", Modifier.weight(1f))
+                    MDSFeatureChip("PDF", Modifier.weight(1f))
                 }
             }
         }
@@ -714,11 +713,14 @@ fun MagicDocumentStudio(
 }
 
 @Composable
-private fun MDSFeatureChip(label: String) {
+private fun MDSFeatureChip(
+    label: String,
+    modifier: Modifier = Modifier
+) {
     Surface(
         shape = RoundedCornerShape(8.dp),
         color = MDSOrange.copy(alpha = 0.12f),
-        modifier = Modifier.weight(1f)
+        modifier = modifier
     ) {
         Text(
             label,
