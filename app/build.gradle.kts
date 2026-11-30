@@ -85,4 +85,11 @@ dependencies {
     implementation("com.google.mlkit:translate:17.0.3")
 
     implementation("com.google.android.gms:play-services-mlkit-document-scanner:16.0.0")
+
+    // Firebase AI Logic - Gemini
+    implementation(platform("com.google.firebase:firebase-bom:35.2.0"))
+    implementation("com.google.firebase:firebase-ai")
+
+    // App Check Debug Provider (development only)
+    debugImplementation("com.google.firebase:firebase-appcheck-debug")
 }
