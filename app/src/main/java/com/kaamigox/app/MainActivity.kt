@@ -28,9 +28,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.google.firebase.FirebaseApp
-import com.google.firebase.appcheck.FirebaseAppCheck
-import com.google.firebase.appcheck.debug.DebugAppCheckProviderFactory
 
 private val BG = Color(0xFF070D1B)
 private val CardDark = Color(0xFF141F35)
@@ -52,15 +49,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // Firebase App Check - Debug setup
-        if (BuildConfig.DEBUG) {
-            FirebaseApp.initializeApp(this)
-
-            FirebaseAppCheck.getInstance()
-                .installAppCheckProviderFactory(
-                    DebugAppCheckProviderFactory.getInstance()
-                )
-        }
+        // Firebase App Check initialization
+        AppCheckInitializer.initialize(this)
 
         setContent {
             MaterialTheme(
