@@ -108,4 +108,6 @@ dependencies {
 
     // Firebase App Check - Debug only
     debugImplementation("com.google.firebase:firebase-appcheck-debug")
+    // Firebase App Check - Play Integrity for release
+    implementation("com.google.firebase:firebase-appcheck-playintegrity")
 }
