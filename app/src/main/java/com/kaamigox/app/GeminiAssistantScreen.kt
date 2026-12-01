@@ -2,10 +2,12 @@
 package com.kaamigox.app
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Send
 import androidx.compose.material3.*
@@ -13,9 +15,13 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import android.widget.Toast
 import com.google.firebase.Firebase
 import com.google.firebase.ai.ai
 import com.google.firebase.ai.type.GenerativeBackend
@@ -32,6 +38,7 @@ private data class AIChatMessage(
     val isUser: Boolean
 )
 
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 fun GeminiAssistantScreen() {
 
@@ -43,6 +50,8 @@ fun GeminiAssistantScreen() {
     var isLoading by remember { mutableStateOf(false) }
 
     val scope = rememberCoroutineScope()
+    val clipboardManager = LocalClipboardManager.current
+    val context = LocalContext.current
 
     val model = remember {
         Firebase.ai(
@@ -97,6 +106,7 @@ fun GeminiAssistantScreen() {
                             .padding(top = 55.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
+
                         Text(
                             "✨",
                             fontSize = 55.sp
@@ -141,16 +151,34 @@ fun GeminiAssistantScreen() {
                             .padding(14.dp)
                     ) {
 
-                        Text(
-                            text = message.text,
-                            color = if (message.isUser) {
-                                Color.Black
-                            } else {
-                                AI_WHITE
-                            },
-                            fontSize = 14.sp,
-                            lineHeight = 21.sp
-                        )
+                        SelectionContainer {
+                            Text(
+                                text = message.text,
+                                modifier = Modifier.combinedClickable(
+                                    onClick = {},
+                                    onLongClick = {
+                                        if (message.text.isNotBlank()) {
+                                            clipboardManager.setText(
+                                                AnnotatedString(message.text)
+                                            )
+
+                                            Toast.makeText(
+                                                context,
+                                                "Copied!",
+                                                Toast.LENGTH_SHORT
+                                            ).show()
+                                        }
+                                    }
+                                ),
+                                color = if (message.isUser) {
+                                    Color.Black
+                                } else {
+                                    AI_WHITE
+                                },
+                                fontSize = 14.sp,
+                                lineHeight = 21.sp
+                            )
+                        }
                     }
                 }
             }
@@ -158,6 +186,7 @@ fun GeminiAssistantScreen() {
             if (isLoading && messages.lastOrNull()?.let {
                     !it.isUser && it.text.isEmpty()
                 } != false) {
+
                 item {
                     Text(
                         "Kaamigo AI is thinking...",
@@ -299,6 +328,7 @@ fun GeminiAssistantScreen() {
                         RoundedCornerShape(15.dp)
                     )
             ) {
+
                 Icon(
                     Icons.Filled.Send,
                     contentDescription = "Send",
