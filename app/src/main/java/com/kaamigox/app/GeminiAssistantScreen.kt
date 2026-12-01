@@ -1,13 +1,13 @@
 
 package com.kaamigox.app
 
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Send
 import androidx.compose.material3.*
@@ -21,7 +21,6 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import android.widget.Toast
 import com.google.firebase.Firebase
 import com.google.firebase.ai.ai
 import com.google.firebase.ai.type.GenerativeBackend
@@ -38,6 +37,12 @@ private data class AIChatMessage(
     val isUser: Boolean
 )
 
+private val AI_MODELS = listOf(
+    "gemini-4-hydrogen",
+    "gemini-3.8-flash",
+    "gemini-3.5-flash-lite"
+)
+
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 fun GeminiAssistantScreen() {
@@ -52,13 +57,6 @@ fun GeminiAssistantScreen() {
     val scope = rememberCoroutineScope()
     val clipboardManager = LocalClipboardManager.current
     val context = LocalContext.current
-
-    val model = remember {
-        Firebase.ai(
-            backend = GenerativeBackend.googleAI(),
-            useLimitedUseAppCheckTokens = true
-        ).generativeModel("gemini-4-hydrogen")
-    }
 
     Column(
         modifier = Modifier
@@ -107,10 +105,7 @@ fun GeminiAssistantScreen() {
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
 
-                        Text(
-                            "✨",
-                            fontSize = 55.sp
-                        )
+                        Text("✨", fontSize = 55.sp)
 
                         Spacer(Modifier.height(12.dp))
 
@@ -151,45 +146,40 @@ fun GeminiAssistantScreen() {
                             .padding(14.dp)
                     ) {
 
-                        SelectionContainer {
-                            Text(
-                                text = message.text,
-                                modifier = Modifier.combinedClickable(
-                                    onClick = {},
-                                    onLongClick = {
-                                        if (message.text.isNotBlank()) {
-                                            clipboardManager.setText(
-                                                AnnotatedString(message.text)
-                                            )
+                        Text(
+                            text = message.text,
+                            modifier = Modifier.combinedClickable(
+                                onClick = {},
+                                onLongClick = {
+                                    if (message.text.isNotBlank()) {
+                                        clipboardManager.setText(
+                                            AnnotatedString(message.text)
+                                        )
 
-                                            Toast.makeText(
-                                                context,
-                                                "Copied!",
-                                                Toast.LENGTH_SHORT
-                                            ).show()
-                                        }
+                                        Toast.makeText(
+                                            context,
+                                            "Copied!",
+                                            Toast.LENGTH_SHORT
+                                        ).show()
                                     }
-                                ),
-                                color = if (message.isUser) {
-                                    Color.Black
-                                } else {
-                                    AI_WHITE
-                                },
-                                fontSize = 14.sp,
-                                lineHeight = 21.sp
-                            )
-                        }
+                                }
+                            ),
+                            color = if (message.isUser) {
+                                Color.Black
+                            } else {
+                                AI_WHITE
+                            },
+                            fontSize = 14.sp,
+                            lineHeight = 21.sp
+                        )
                     }
                 }
             }
 
-            if (isLoading && messages.lastOrNull()?.let {
-                    !it.isUser && it.text.isEmpty()
-                } != false) {
-
+            if (isLoading) {
                 item {
                     Text(
-                        "Kaamigo AI is thinking...",
+                        "Kaamigo AI is preparing your answer...",
                         color = AI_MUTED,
                         fontSize = 12.sp
                     )
@@ -234,6 +224,7 @@ fun GeminiAssistantScreen() {
 
             IconButton(
                 onClick = {
+
                     val question = input.trim()
 
                     if (question.isNotEmpty() && !isLoading) {
@@ -250,73 +241,85 @@ fun GeminiAssistantScreen() {
                         )
 
                         scope.launch {
-                            try {
-                                val history = messages
-                                    .dropLast(1)
-                                    .takeLast(12)
-                                    .joinToString("\n") {
-                                        if (it.isUser) {
-                                            "User: ${it.text}"
-                                        } else {
-                                            "Assistant: ${it.text}"
-                                        }
+
+                            val history = messages
+                                .dropLast(1)
+                                .takeLast(12)
+                                .joinToString("\n") {
+                                    if (it.isUser) {
+                                        "User: ${it.text}"
+                                    } else {
+                                        "Assistant: ${it.text}"
                                     }
-
-                                val prompt = """
-                                    You are Kaamigo AI, a helpful and friendly
-                                    assistant inside the Kaamigo X Android app.
-
-                                    Reply in the same language as the user.
-                                    Support Hindi, Hinglish and English.
-                                    Give clear, useful and accurate answers.
-                                    Keep simple answers concise.
-                                    Never claim that you performed an action
-                                    unless you actually did it.
-
-                                    Conversation:
-                                    $history
-
-                                    Assistant:
-                                """.trimIndent()
-
-                                model.generateContentStream(prompt)
-                                    .collect { chunk ->
-
-                                        val current =
-                                            messages.lastOrNull()
-
-                                        if (current != null &&
-                                            !current.isUser
-                                        ) {
-                                            messages[messages.lastIndex] =
-                                                current.copy(
-                                                    text = current.text +
-                                                        (chunk.text ?: "")
-                                                )
-                                        }
-                                    }
-
-                                if (messages.lastOrNull()?.text.isNullOrBlank()) {
-                                    messages[messages.lastIndex] =
-                                        AIChatMessage(
-                                            "I couldn't generate a response. Please try again.",
-                                            false
-                                        )
                                 }
 
-                            } catch (e: Exception) {
+                            val prompt = """
+                                You are Kaamigo AI, a helpful and friendly
+                                assistant inside the Kaamigo X Android app.
 
+                                Reply in the same language as the user.
+                                Support Hindi, Hinglish and English.
+                                Give clear, useful and accurate answers.
+                                Keep simple answers concise.
+                                Never claim that you performed an action
+                                unless you actually did it.
+
+                                Conversation:
+                                $history
+
+                                Assistant:
+                            """.trimIndent()
+
+                            var success = false
+
+                            // Automatic model fallback
+                            for (modelName in AI_MODELS) {
+
+                                try {
+
+                                    val model = Firebase.ai(
+                                        backend = GenerativeBackend.googleAI(),
+                                        useLimitedUseAppCheckTokens = true
+                                    ).generativeModel(modelName)
+
+                                    val responseBuilder = StringBuilder()
+
+                                    model.generateContentStream(prompt)
+                                        .collect { chunk ->
+
+                                            responseBuilder.append(
+                                                chunk.text ?: ""
+                                            )
+
+                                            messages[messages.lastIndex] =
+                                                AIChatMessage(
+                                                    responseBuilder.toString(),
+                                                    false
+                                                )
+                                        }
+
+                                    if (responseBuilder.isNotBlank()) {
+                                        success = true
+                                        break
+                                    }
+
+                                } catch (e: Exception) {
+
+                                    // Clear failed model's partial answer.
+                                    messages[messages.lastIndex] =
+                                        AIChatMessage("", false)
+                                }
+                            }
+
+                            if (!success) {
                                 messages[messages.lastIndex] =
                                     AIChatMessage(
-                                        "AI connection error: " +
-                                            (e.localizedMessage
-                                                ?: "Please check your internet connection."),
+                                        "माफ़ कीजिए, अभी जवाब तैयार नहीं हो पाया। कृपया थोड़ी देर बाद दोबारा कोशिश करें।",
                                         false
                                     )
-
-                            } finally {
-                                isLoading = false
                             }
+
+                            isLoading = false
                         }
                     }
                 },
