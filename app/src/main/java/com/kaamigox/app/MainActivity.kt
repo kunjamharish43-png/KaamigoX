@@ -45,11 +45,17 @@ data class ToolItem(
     val icon: ImageVector
 )
 
+private data class AIOSModule(
+    val title: String,
+    val subtitle: String,
+    val icon: ImageVector,
+    val color: Color
+)
+
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // Firebase App Check initialization
         AppCheckInitializer.initialize(this)
 
         setContent {
@@ -77,7 +83,6 @@ fun KaamigoApp() {
     var searchText by remember { mutableStateOf("") }
 
     val categories = listOf(
-
         "Text Tools" to listOf(
             ToolItem("Word Counter", Icons.Filled.TextFields),
             ToolItem("Text Case Converter", Icons.Filled.SwapHoriz),
@@ -85,7 +90,6 @@ fun KaamigoApp() {
             ToolItem("Text to PDF", Icons.Filled.Description),
             ToolItem("PDF to Text", Icons.Filled.Description)
         ),
-
         "PDF Tools" to listOf(
             ToolItem("Image to PDF Converter", Icons.Filled.PictureAsPdf),
             ToolItem("PDF to Image Converter", Icons.Filled.Image),
@@ -93,18 +97,15 @@ fun KaamigoApp() {
             ToolItem("PDF Splitter", Icons.Filled.CallSplit),
             ToolItem("PDF Lock / Unlock", Icons.Filled.Lock)
         ),
-
         "Document Tools" to listOf(
             ToolItem("Magic Document Studio", Icons.Filled.DocumentScanner)
         ),
-
         "Image Tools" to listOf(
             ToolItem("Image Compressor", Icons.Filled.Compress),
             ToolItem("Image Resizer", Icons.Filled.AspectRatio),
             ToolItem("Image to Text (OCR)", Icons.Filled.Image),
             ToolItem("Image Translator", Icons.Filled.Translate)
         ),
-
         "Other Tools" to listOf(
             ToolItem("Calculator", Icons.Filled.Calculate),
             ToolItem("Password Generator", Icons.Filled.Lock),
@@ -112,7 +113,6 @@ fun KaamigoApp() {
             ToolItem("Speech to Text", Icons.Filled.Mic),
             ToolItem("Text to Speech", Icons.Filled.VolumeUp)
         ),
-
         "AI Tools" to listOf(
             ToolItem("AI Voice Assistant", Icons.Filled.Mic)
         )
@@ -122,17 +122,11 @@ fun KaamigoApp() {
         val filtered = group.second.filter {
             it.name.contains(searchText, ignoreCase = true)
         }
-
-        if (filtered.isNotEmpty()) {
-            group.first to filtered
-        } else {
-            null
-        }
+        if (filtered.isNotEmpty()) group.first to filtered else null
     }
 
     Scaffold(
         containerColor = BG,
-
         topBar = {
             if (selectedTool.isNotEmpty()) {
                 TopAppBar(
@@ -144,9 +138,7 @@ fun KaamigoApp() {
                         )
                     },
                     navigationIcon = {
-                        IconButton(
-                            onClick = { selectedTool = "" }
-                        ) {
+                        IconButton(onClick = { selectedTool = "" }) {
                             Icon(
                                 Icons.Filled.ArrowBack,
                                 contentDescription = "Back",
@@ -160,7 +152,6 @@ fun KaamigoApp() {
                 )
             }
         }
-
     ) { padding ->
 
         if (selectedTool.isNotEmpty()) {
@@ -171,9 +162,7 @@ fun KaamigoApp() {
                     .background(BG)
                     .padding(padding)
             ) {
-
                 when (selectedTool) {
-
                     "Calculator" -> CalculatorTool()
                     "Word Counter" -> WordCounterTool()
                     "Password Generator" -> PasswordGeneratorTool()
@@ -195,13 +184,14 @@ fun KaamigoApp() {
                     "PDF to Text" -> PdfToTextTool()
 
                     "Magic Document Studio" -> MagicDocumentStudio(
-                        onBack = {
-                            selectedTool = ""
-                        }
+                        onBack = { selectedTool = "" }
                     )
 
-                    // Gemini AI Assistant
                     "AI Voice Assistant" -> GeminiAssistantScreen()
+
+                    "Personal AI Operating System" -> PersonalAIOSScreen(
+                        onBack = { selectedTool = "" }
+                    )
                 }
             }
 
@@ -213,39 +203,29 @@ fun KaamigoApp() {
                     .fillMaxSize()
                     .background(BG)
                     .padding(padding),
-
                 contentPadding = PaddingValues(
                     start = 16.dp,
                     end = 16.dp,
                     top = 14.dp,
                     bottom = 28.dp
                 ),
-
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalArrangement = Arrangement.spacedBy(13.dp)
-
             ) {
 
-                // Dashboard Header
                 item(span = { GridItemSpan(maxLineSpan) }) {
-
                     Column {
 
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-
                             Box(
                                 modifier = Modifier
                                     .size(53.dp)
                                     .background(
                                         Brush.linearGradient(
-                                            listOf(
-                                                Orange,
-                                                Pink,
-                                                Purple
-                                            )
+                                            listOf(Orange, Pink, Purple)
                                         ),
                                         RoundedCornerShape(16.dp)
                                     ),
@@ -261,19 +241,14 @@ fun KaamigoApp() {
 
                             Spacer(Modifier.width(11.dp))
 
-                            Column(
-                                modifier = Modifier.weight(1f)
-                            ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
                                     Text(
                                         "Kaamigo",
                                         color = White,
                                         fontSize = 23.sp,
                                         fontWeight = FontWeight.ExtraBold
                                     )
-
                                     Text(
                                         "X",
                                         color = Orange,
@@ -281,7 +256,6 @@ fun KaamigoApp() {
                                         fontWeight = FontWeight.ExtraBold
                                     )
                                 }
-
                                 Text(
                                     "All-in-One Powerful Tools",
                                     color = Muted,
@@ -300,10 +274,7 @@ fun KaamigoApp() {
                                         Orange,
                                         RoundedCornerShape(30.dp)
                                     )
-                                    .padding(
-                                        horizontal = 12.dp,
-                                        vertical = 9.dp
-                                    )
+                                    .padding(horizontal = 12.dp, vertical = 9.dp)
                             ) {
                                 Text(
                                     "👑 Premium",
@@ -316,17 +287,12 @@ fun KaamigoApp() {
 
                         Spacer(Modifier.height(25.dp))
 
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-
+                        Row(verticalAlignment = Alignment.CenterVertically) {
                             Box(
                                 modifier = Modifier
                                     .size(55.dp)
                                     .background(
-                                        Brush.linearGradient(
-                                            listOf(Purple, Blue)
-                                        ),
+                                        Brush.linearGradient(listOf(Purple, Blue)),
                                         CircleShape
                                     ),
                                 contentAlignment = Alignment.Center
@@ -341,16 +307,13 @@ fun KaamigoApp() {
 
                             Spacer(Modifier.width(12.dp))
 
-                            Column(
-                                modifier = Modifier.weight(1f)
-                            ) {
+                            Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     "Hello, User 👋",
                                     color = White,
                                     fontSize = 21.sp,
                                     fontWeight = FontWeight.Bold
                                 )
-
                                 Text(
                                     "Work Smart, Do More!",
                                     color = Muted,
@@ -364,10 +327,7 @@ fun KaamigoApp() {
                                         Color(0xFF102A32),
                                         RoundedCornerShape(30.dp)
                                     )
-                                    .padding(
-                                        horizontal = 12.dp,
-                                        vertical = 9.dp
-                                    ),
+                                    .padding(horizontal = 12.dp, vertical = 9.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Box(
@@ -375,9 +335,7 @@ fun KaamigoApp() {
                                         .size(8.dp)
                                         .background(Green, CircleShape)
                                 )
-
                                 Spacer(Modifier.width(6.dp))
-
                                 Text(
                                     "Online",
                                     color = White,
@@ -389,10 +347,16 @@ fun KaamigoApp() {
 
                         Spacer(Modifier.height(23.dp))
 
-                        // AI Assistant Banner
                         AIAssistantBanner(
+                            onClick = { selectedTool = "AI Voice Assistant" }
+                        )
+
+                        Spacer(Modifier.height(12.dp))
+
+                        // Personal AI OS Banner
+                        PersonalAIOSBanner(
                             onClick = {
-                                selectedTool = "AI Voice Assistant"
+                                selectedTool = "Personal AI Operating System"
                             }
                         )
 
@@ -408,9 +372,7 @@ fun KaamigoApp() {
                                     .height(6.dp)
                                     .background(Orange, CircleShape)
                             )
-
                             Spacer(Modifier.width(7.dp))
-
                             repeat(2) {
                                 Box(
                                     Modifier
@@ -420,29 +382,22 @@ fun KaamigoApp() {
                                             CircleShape
                                         )
                                 )
-
                                 Spacer(Modifier.width(7.dp))
                             }
                         }
 
                         Spacer(Modifier.height(25.dp))
 
-                        // Search Bar
                         OutlinedTextField(
                             value = searchText,
-                            onValueChange = {
-                                searchText = it
-                            },
-
+                            onValueChange = { searchText = it },
                             modifier = Modifier.fillMaxWidth(),
-
                             placeholder = {
                                 Text(
                                     "Search your tools...",
                                     color = Muted
                                 )
                             },
-
                             leadingIcon = {
                                 Icon(
                                     Icons.Filled.Search,
@@ -450,14 +405,9 @@ fun KaamigoApp() {
                                     tint = Orange
                                 )
                             },
-
                             trailingIcon = {
                                 if (searchText.isNotEmpty()) {
-                                    IconButton(
-                                        onClick = {
-                                            searchText = ""
-                                        }
-                                    ) {
+                                    IconButton(onClick = { searchText = "" }) {
                                         Icon(
                                             Icons.Filled.Clear,
                                             contentDescription = "Clear",
@@ -466,11 +416,8 @@ fun KaamigoApp() {
                                     }
                                 }
                             },
-
                             singleLine = true,
-
                             shape = RoundedCornerShape(15.dp),
-
                             colors = OutlinedTextFieldDefaults.colors(
                                 focusedTextColor = White,
                                 unfocusedTextColor = White,
@@ -484,18 +431,12 @@ fun KaamigoApp() {
 
                         Spacer(Modifier.height(22.dp))
 
-                        // Tools Heading
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(
-                                "🔥",
-                                fontSize = 23.sp
-                            )
-
+                            Text("🔥", fontSize = 23.sp)
                             Spacer(Modifier.width(9.dp))
-
                             Text(
                                 "Our Powerful Tools",
                                 color = White,
@@ -503,7 +444,6 @@ fun KaamigoApp() {
                                 fontWeight = FontWeight.Bold,
                                 modifier = Modifier.weight(1f)
                             )
-
                             Text(
                                 "20+ Tools  →",
                                 color = Orange,
@@ -516,39 +456,28 @@ fun KaamigoApp() {
                     }
                 }
 
-                // Tool Categories
                 filteredGroups.forEach { group ->
 
-                    item(
-                        span = { GridItemSpan(maxLineSpan) }
-                    ) {
+                    item(span = { GridItemSpan(maxLineSpan) }) {
                         Text(
                             group.first,
                             color = Orange,
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Bold,
-                            modifier = Modifier.padding(
-                                top = 12.dp,
-                                bottom = 1.dp
-                            )
+                            modifier = Modifier.padding(top = 12.dp, bottom = 1.dp)
                         )
                     }
 
                     items(group.second) { tool ->
-
                         ToolCard(
                             tool = tool,
-                            onClick = {
-                                selectedTool = tool.name
-                            }
+                            onClick = { selectedTool = tool.name }
                         )
                     }
                 }
 
                 if (filteredGroups.isEmpty()) {
-                    item(
-                        span = { GridItemSpan(maxLineSpan) }
-                    ) {
+                    item(span = { GridItemSpan(maxLineSpan) }) {
                         Text(
                             "No tools found",
                             modifier = Modifier
@@ -560,10 +489,7 @@ fun KaamigoApp() {
                     }
                 }
 
-                // Bottom Promotional Banner
-                item(
-                    span = { GridItemSpan(maxLineSpan) }
-                ) {
+                item(span = { GridItemSpan(maxLineSpan) }) {
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -580,26 +506,16 @@ fun KaamigoApp() {
                             )
                             .padding(17.dp)
                     ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                "🚀",
-                                fontSize = 32.sp
-                            )
-
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text("🚀", fontSize = 32.sp)
                             Spacer(Modifier.width(12.dp))
-
-                            Column(
-                                modifier = Modifier.weight(1f)
-                            ) {
+                            Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     "Explore 20+ Amazing Tools",
                                     color = White,
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 14.sp
                                 )
-
                                 Text(
                                     "Boost your productivity",
                                     color = Muted,
@@ -614,11 +530,9 @@ fun KaamigoApp() {
     }
 }
 
-// AI Banner
+// Existing AI Assistant Banner
 @Composable
-private fun AIAssistantBanner(
-    onClick: () -> Unit
-) {
+private fun AIAssistantBanner(onClick: () -> Unit) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -633,17 +547,13 @@ private fun AIAssistantBanner(
                     )
                 )
             )
-            .clickable {
-                onClick()
-            }
+            .clickable { onClick() }
             .padding(15.dp)
     ) {
-
         Row(
             modifier = Modifier.fillMaxSize(),
             verticalAlignment = Alignment.CenterVertically
         ) {
-
             Column(
                 modifier = Modifier
                     .weight(0.85f)
@@ -651,12 +561,7 @@ private fun AIAssistantBanner(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {
-
-                Text(
-                    "🤖",
-                    fontSize = 76.sp
-                )
-
+                Text("🤖", fontSize = 76.sp)
                 Text(
                     "YOUR AI",
                     color = Color(0xFF51234C),
@@ -664,7 +569,6 @@ private fun AIAssistantBanner(
                     fontWeight = FontWeight.ExtraBold,
                     letterSpacing = 2.sp
                 )
-
                 Text(
                     "Assistant",
                     color = Color(0xFF51234C),
@@ -681,19 +585,13 @@ private fun AIAssistantBanner(
                     .fillMaxHeight(),
                 verticalArrangement = Arrangement.Center
             ) {
-
                 Box(
                     modifier = Modifier
                         .background(
-                            Brush.horizontalGradient(
-                                listOf(Orange, Pink)
-                            ),
+                            Brush.horizontalGradient(listOf(Orange, Pink)),
                             RoundedCornerShape(30.dp)
                         )
-                        .padding(
-                            horizontal = 11.dp,
-                            vertical = 6.dp
-                        )
+                        .padding(horizontal = 11.dp, vertical = 6.dp)
                 ) {
                     Text(
                         "✨ NEW EXPERIENCE",
@@ -730,7 +628,6 @@ private fun AIAssistantBanner(
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Bold
                 )
-
                 Text(
                     "✓ Get Instant Answers",
                     color = Color(0xFF32233A),
@@ -744,15 +641,10 @@ private fun AIAssistantBanner(
                     modifier = Modifier
                         .fillMaxWidth()
                         .background(
-                            Brush.horizontalGradient(
-                                listOf(Orange, Pink, Purple)
-                            ),
+                            Brush.horizontalGradient(listOf(Orange, Pink, Purple)),
                             RoundedCornerShape(30.dp)
                         )
-                        .padding(
-                            horizontal = 12.dp,
-                            vertical = 11.dp
-                        ),
+                        .padding(horizontal = 12.dp, vertical = 11.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
@@ -767,13 +659,500 @@ private fun AIAssistantBanner(
     }
 }
 
+// New Personal AI OS Dashboard Banner
+@Composable
+private fun PersonalAIOSBanner(onClick: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(205.dp)
+            .clip(RoundedCornerShape(25.dp))
+            .background(
+                Brush.linearGradient(
+                    colors = listOf(
+                        Color(0xFF17113B),
+                        Color(0xFF102B50),
+                        Color(0xFF25143E)
+                    )
+                )
+            )
+            .border(
+                1.dp,
+                Brush.linearGradient(listOf(Purple, Blue, Orange)),
+                RoundedCornerShape(25.dp)
+            )
+            .clickable { onClick() }
+            .padding(17.dp)
+    ) {
+        Column(modifier = Modifier.fillMaxSize()) {
+
+            Row(
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(43.dp)
+                        .background(
+                            Brush.linearGradient(listOf(Orange, Pink, Purple)),
+                            RoundedCornerShape(13.dp)
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        Icons.Filled.Star,
+                        contentDescription = null,
+                        tint = Color.White,
+                        modifier = Modifier.size(27.dp)
+                    )
+                }
+
+                Spacer(Modifier.width(10.dp))
+
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        "KAAMIGO X INTELLIGENCE",
+                        color = Color(0xFFB9B5FF),
+                        fontSize = 9.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 1.4.sp
+                    )
+                    Text(
+                        "Personal AI OS",
+                        color = White,
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.ExtraBold
+                    )
+                }
+
+                Box(
+                    modifier = Modifier
+                        .background(
+                            Color(0xFF30204F),
+                            RoundedCornerShape(20.dp)
+                        )
+                        .border(
+                            1.dp,
+                            Purple.copy(alpha = 0.7f),
+                            RoundedCornerShape(20.dp)
+                        )
+                        .padding(horizontal = 10.dp, vertical = 6.dp)
+                ) {
+                    Text(
+                        "NEW",
+                        color = Color(0xFFD6B8FF),
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.ExtraBold
+                    )
+                }
+            }
+
+            Spacer(Modifier.height(15.dp))
+
+            Text(
+                "Your Digital Life.\nOne Intelligent Space.",
+                color = White,
+                fontSize = 22.sp,
+                lineHeight = 27.sp,
+                fontWeight = FontWeight.ExtraBold
+            )
+
+            Spacer(Modifier.height(7.dp))
+
+            Text(
+                "Manage tasks, knowledge, files and workflows.",
+                color = Color(0xFFB6C5E7),
+                fontSize = 11.sp
+            )
+
+            Spacer(Modifier.weight(1f))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(
+                    modifier = Modifier.weight(1f),
+                    horizontalArrangement = Arrangement.spacedBy(7.dp)
+                ) {
+                    listOf(Orange, Pink, Purple, Blue).forEach { color ->
+                        Box(
+                            Modifier
+                                .size(7.dp)
+                                .background(color, CircleShape)
+                        )
+                    }
+                    Text(
+                        "AI POWERED WORKSPACE",
+                        color = Color(0xFFB9B5FF),
+                        fontSize = 9.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+
+                Box(
+                    modifier = Modifier
+                        .background(
+                            Brush.horizontalGradient(listOf(Orange, Pink, Purple)),
+                            RoundedCornerShape(30.dp)
+                        )
+                        .padding(horizontal = 15.dp, vertical = 10.dp)
+                ) {
+                    Text(
+                        "Explore AI OS  ›",
+                        color = Color.White,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
+        }
+    }
+}
+
+// Personal AI Operating System Screen
+@Composable
+private fun PersonalAIOSScreen(onBack: () -> Unit) {
+
+    val modules = listOf(
+        AIOSModule(
+            "AI Command Center",
+            "Your central intelligent workspace",
+            Icons.Filled.Star,
+            Orange
+        ),
+        AIOSModule(
+            "Smart Task Manager",
+            "Organize tasks and daily priorities",
+            Icons.Filled.CheckCircle,
+            Green
+        ),
+        AIOSModule(
+            "Personal Knowledge Hub",
+            "Keep your important knowledge together",
+            Icons.Filled.Lightbulb,
+            Purple
+        ),
+        AIOSModule(
+            "Smart File Intelligence",
+            "A smarter way to manage your files",
+            Icons.Filled.Folder,
+            Blue
+        ),
+        AIOSModule(
+            "Workflow Automation",
+            "Connect steps into useful workflows",
+            Icons.Filled.AccountTree,
+            Pink
+        ),
+        AIOSModule(
+            "Privacy Control",
+            "Your privacy and control center",
+            Icons.Filled.Lock,
+            Green
+        )
+    )
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(BG)
+            .padding(horizontal = 16.dp)
+    ) {
+        Spacer(Modifier.height(12.dp))
+
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(25.dp))
+                .background(
+                    Brush.linearGradient(
+                        listOf(
+                            Color(0xFF21134A),
+                            Color(0xFF102E50),
+                            Color(0xFF35163F)
+                        )
+                    )
+                )
+                .border(
+                    1.dp,
+                    Purple.copy(alpha = 0.65f),
+                    RoundedCornerShape(25.dp)
+                )
+                .padding(20.dp)
+        ) {
+            Column {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        modifier = Modifier
+                            .size(48.dp)
+                            .background(
+                                Brush.linearGradient(listOf(Orange, Pink, Purple)),
+                                RoundedCornerShape(15.dp)
+                            ),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            Icons.Filled.Star,
+                            contentDescription = null,
+                            tint = Color.White,
+                            modifier = Modifier.size(30.dp)
+                        )
+                    }
+
+                    Spacer(Modifier.width(12.dp))
+
+                    Column {
+                        Text(
+                            "KAAMIGO X",
+                            color = Color(0xFFBDB5FF),
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = 2.sp
+                        )
+                        Text(
+                            "PERSONAL AI OS",
+                            color = White,
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.ExtraBold
+                        )
+                    }
+                }
+
+                Spacer(Modifier.height(20.dp))
+
+                Text(
+                    "Welcome to Your\nDigital Intelligence",
+                    color = White,
+                    fontSize = 25.sp,
+                    lineHeight = 31.sp,
+                    fontWeight = FontWeight.ExtraBold
+                )
+
+                Spacer(Modifier.height(8.dp))
+
+                Text(
+                    "One space to organize your digital life, " +
+                            "ideas, tasks and productivity.",
+                    color = Color(0xFFBCC9E6),
+                    fontSize = 12.sp,
+                    lineHeight = 19.sp
+                )
+
+                Spacer(Modifier.height(17.dp))
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(
+                            Color.White.copy(alpha = 0.07f),
+                            RoundedCornerShape(13.dp)
+                        )
+                        .padding(12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        Icons.Filled.AutoAwesome,
+                        contentDescription = null,
+                        tint = Orange
+                    )
+                    Spacer(Modifier.width(9.dp))
+                    Text(
+                        "Your intelligent workspace starts here",
+                        color = White,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+            }
+        }
+
+        Spacer(Modifier.height(23.dp))
+
+        Text(
+            "YOUR INTELLIGENCE MODULES",
+            color = Color(0xFFB8A5FF),
+            fontSize = 11.sp,
+            fontWeight = FontWeight.ExtraBold,
+            letterSpacing = 1.5.sp
+        )
+
+        Spacer(Modifier.height(6.dp))
+
+        Text(
+            "Everything in One Place",
+            color = White,
+            fontSize = 20.sp,
+            fontWeight = FontWeight.Bold
+        )
+
+        Spacer(Modifier.height(14.dp))
+
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f)
+        ) {
+            modules.forEachIndexed { index, module ->
+                AIOSModuleCard(
+                    module = module,
+                    onClick = {
+                        // Module screens will be implemented individually.
+                    }
+                )
+
+                if (index != modules.lastIndex) {
+                    Spacer(Modifier.height(11.dp))
+                }
+            }
+
+            Spacer(Modifier.height(16.dp))
+
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(
+                        CardDark,
+                        RoundedCornerShape(17.dp)
+                    )
+                    .border(
+                        1.dp,
+                        Color(0xFF34425E),
+                        RoundedCornerShape(17.dp)
+                    )
+                    .padding(15.dp)
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        Icons.Filled.Lock,
+                        contentDescription = null,
+                        tint = Green,
+                        modifier = Modifier.size(22.dp)
+                    )
+                    Spacer(Modifier.width(10.dp))
+                    Column {
+                        Text(
+                            "Privacy Comes First",
+                            color = White,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            "Your data stays under your control.",
+                            color = Muted,
+                            fontSize = 10.sp
+                        )
+                    }
+                }
+            }
+
+            Spacer(Modifier.height(18.dp))
+
+            Button(
+                onClick = onBack,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(53.dp),
+                shape = RoundedCornerShape(15.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Orange
+                )
+            ) {
+                Icon(
+                    Icons.Filled.ArrowBack,
+                    contentDescription = null,
+                    tint = Color.Black
+                )
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    "Back to Kaamigo X",
+                    color = Color.Black,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+
+            Spacer(Modifier.height(15.dp))
+        }
+    }
+}
+
+@Composable
+private fun AIOSModuleCard(
+    module: AIOSModule,
+    onClick: () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(18.dp))
+            .background(
+                Brush.horizontalGradient(
+                    listOf(CardDark, Color(0xFF192640))
+                )
+            )
+            .border(
+                1.dp,
+                module.color.copy(alpha = 0.35f),
+                RoundedCornerShape(18.dp)
+            )
+            .clickable { onClick() }
+            .padding(14.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = Modifier
+                .size(49.dp)
+                .background(
+                    module.color.copy(alpha = 0.15f),
+                    RoundedCornerShape(14.dp)
+                )
+                .border(
+                    1.dp,
+                    module.color.copy(alpha = 0.4f),
+                    RoundedCornerShape(14.dp)
+                ),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                module.icon,
+                contentDescription = module.title,
+                tint = module.color,
+                modifier = Modifier.size(27.dp)
+            )
+        }
+
+        Spacer(Modifier.width(13.dp))
+
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                module.title,
+                color = White,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Bold
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(
+                module.subtitle,
+                color = Muted,
+                fontSize = 10.sp,
+                lineHeight = 15.sp
+            )
+        }
+
+        Icon(
+            Icons.Filled.ArrowForward,
+            contentDescription = null,
+            tint = module.color,
+            modifier = Modifier.size(20.dp)
+        )
+    }
+}
+
 // Tool Card
 @Composable
 fun ToolCard(
     tool: ToolItem,
     onClick: () -> Unit
 ) {
-
     val iconColor = when (tool.name) {
         "Word Counter" -> Blue
         "Text Case Converter" -> Purple
@@ -803,25 +1182,17 @@ fun ToolCard(
         modifier = Modifier
             .fillMaxWidth()
             .height(125.dp)
-            .clickable {
-                onClick()
-            },
+            .clickable { onClick() },
         shape = RoundedCornerShape(19.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = CardDark
-        ),
-        elevation = CardDefaults.cardElevation(
-            defaultElevation = 2.dp
-        )
+        colors = CardDefaults.cardColors(containerColor = CardDark),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
-
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(13.dp),
             verticalArrangement = Arrangement.Center
         ) {
-
             Box(
                 modifier = Modifier
                     .size(48.dp)
@@ -836,7 +1207,6 @@ fun ToolCard(
                     ),
                 contentAlignment = Alignment.Center
             ) {
-
                 Icon(
                     imageVector = tool.icon,
                     contentDescription = tool.name,
@@ -847,10 +1217,7 @@ fun ToolCard(
 
             Spacer(Modifier.height(12.dp))
 
-            Row(
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     tool.name,
                     color = White,
@@ -859,7 +1226,6 @@ fun ToolCard(
                     lineHeight = 16.sp,
                     modifier = Modifier.weight(1f)
                 )
-
                 Icon(
                     Icons.Filled.ArrowForward,
                     contentDescription = null,
@@ -872,12 +1238,8 @@ fun ToolCard(
 }
 
 // Old placeholder screen kept unchanged.
-// GeminiAssistantScreen is now used in the navigation above.
 @Composable
-private fun AIVoiceAssistantScreen(
-    onBack: () -> Unit
-) {
-
+private fun AIVoiceAssistantScreen(onBack: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -886,22 +1248,16 @@ private fun AIVoiceAssistantScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-
         Box(
             modifier = Modifier
                 .size(150.dp)
                 .background(
-                    Brush.linearGradient(
-                        listOf(Purple, Blue, Pink)
-                    ),
+                    Brush.linearGradient(listOf(Purple, Blue, Pink)),
                     CircleShape
                 ),
             contentAlignment = Alignment.Center
         ) {
-            Text(
-                "🤖",
-                fontSize = 85.sp
-            )
+            Text("🤖", fontSize = 85.sp)
         }
 
         Spacer(Modifier.height(28.dp))
@@ -916,7 +1272,8 @@ private fun AIVoiceAssistantScreen(
         Spacer(Modifier.height(10.dp))
 
         Text(
-            "Meet your personal AI voice assistant.\nA smarter way to get things done.",
+            "Meet your personal AI voice assistant.\n" +
+                    "A smarter way to get things done.",
             color = Muted,
             fontSize = 14.sp,
             textAlign = TextAlign.Center,
@@ -928,10 +1285,7 @@ private fun AIVoiceAssistantScreen(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(
-                    CardDark,
-                    RoundedCornerShape(18.dp)
-                )
+                .background(CardDark, RoundedCornerShape(18.dp))
                 .padding(18.dp)
         ) {
             Column {
@@ -941,9 +1295,7 @@ private fun AIVoiceAssistantScreen(
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold
                 )
-
                 Spacer(Modifier.height(8.dp))
-
                 Text(
                     "AI Chat, Voice Conversation, Smart Answers " +
                             "और अन्य AI सुविधाएँ जल्द यहाँ उपलब्ध होंगी।",
@@ -962,9 +1314,7 @@ private fun AIVoiceAssistantScreen(
                 .fillMaxWidth()
                 .height(55.dp),
             shape = RoundedCornerShape(15.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = Orange
-            )
+            colors = ButtonDefaults.buttonColors(containerColor = Orange)
         ) {
             Text(
                 "Back to Dashboard",
