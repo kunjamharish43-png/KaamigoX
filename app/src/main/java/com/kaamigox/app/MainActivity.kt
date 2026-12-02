@@ -155,7 +155,6 @@ fun KaamigoApp() {
     ) { padding ->
 
         if (selectedTool.isNotEmpty()) {
-
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -190,11 +189,15 @@ fun KaamigoApp() {
                     "AI Voice Assistant" -> GeminiAssistantScreen()
 
                     "Personal AI Operating System" -> PersonalAIOSScreen(
-                        onBack = { selectedTool = "" }
+                        onBack = { selectedTool = "" },
+                        onOpenCommandCenter = {
+                            selectedTool = "AI Command Center"
+                        }
                     )
+
+                    "AI Command Center" -> AICommandCenterScreen()
                 }
             }
-
         } else {
 
             LazyVerticalGrid(
@@ -348,43 +351,18 @@ fun KaamigoApp() {
                         Spacer(Modifier.height(23.dp))
 
                         AIAssistantBanner(
-                            onClick = { selectedTool = "AI Voice Assistant" }
+                            onClick = {
+                                selectedTool = "AI Voice Assistant"
+                            }
                         )
 
                         Spacer(Modifier.height(12.dp))
 
-                        // Personal AI OS Banner
                         PersonalAIOSBanner(
                             onClick = {
                                 selectedTool = "Personal AI Operating System"
                             }
                         )
-
-                        Spacer(Modifier.height(10.dp))
-
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.Center
-                        ) {
-                            Box(
-                                Modifier
-                                    .width(25.dp)
-                                    .height(6.dp)
-                                    .background(Orange, CircleShape)
-                            )
-                            Spacer(Modifier.width(7.dp))
-                            repeat(2) {
-                                Box(
-                                    Modifier
-                                        .size(7.dp)
-                                        .background(
-                                            Color(0xFF43506A),
-                                            CircleShape
-                                        )
-                                )
-                                Spacer(Modifier.width(7.dp))
-                            }
-                        }
 
                         Spacer(Modifier.height(25.dp))
 
@@ -530,136 +508,6 @@ fun KaamigoApp() {
     }
 }
 
-// Existing AI Assistant Banner
-@Composable
-private fun AIAssistantBanner(onClick: () -> Unit) {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(225.dp)
-            .clip(RoundedCornerShape(25.dp))
-            .background(
-                Brush.linearGradient(
-                    listOf(
-                        Color(0xFFFFB16B),
-                        Color(0xFFFFD4D9),
-                        Color(0xFFFF83BE)
-                    )
-                )
-            )
-            .clickable { onClick() }
-            .padding(15.dp)
-    ) {
-        Row(
-            modifier = Modifier.fillMaxSize(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(
-                modifier = Modifier
-                    .weight(0.85f)
-                    .fillMaxHeight(),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
-            ) {
-                Text("🤖", fontSize = 76.sp)
-                Text(
-                    "YOUR AI",
-                    color = Color(0xFF51234C),
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    letterSpacing = 2.sp
-                )
-                Text(
-                    "Assistant",
-                    color = Color(0xFF51234C),
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Bold
-                )
-            }
-
-            Spacer(Modifier.width(8.dp))
-
-            Column(
-                modifier = Modifier
-                    .weight(1.3f)
-                    .fillMaxHeight(),
-                verticalArrangement = Arrangement.Center
-            ) {
-                Box(
-                    modifier = Modifier
-                        .background(
-                            Brush.horizontalGradient(listOf(Orange, Pink)),
-                            RoundedCornerShape(30.dp)
-                        )
-                        .padding(horizontal = 11.dp, vertical = 6.dp)
-                ) {
-                    Text(
-                        "✨ NEW EXPERIENCE",
-                        color = Color.White,
-                        fontSize = 9.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-
-                Spacer(Modifier.height(9.dp))
-
-                Text(
-                    "AI Voice\nAssistant",
-                    color = Color(0xFF1A1831),
-                    fontSize = 22.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    lineHeight = 25.sp
-                )
-
-                Spacer(Modifier.height(5.dp))
-
-                Text(
-                    "Your Personal AI\nAssistant for Every Need!",
-                    color = Color(0xFF49364C),
-                    fontSize = 11.sp,
-                    lineHeight = 16.sp
-                )
-
-                Spacer(Modifier.height(11.dp))
-
-                Text(
-                    "✓ Talk with AI",
-                    color = Color(0xFF32233A),
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Bold
-                )
-                Text(
-                    "✓ Get Instant Answers",
-                    color = Color(0xFF32233A),
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Bold
-                )
-
-                Spacer(Modifier.height(10.dp))
-
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(
-                            Brush.horizontalGradient(listOf(Orange, Pink, Purple)),
-                            RoundedCornerShape(30.dp)
-                        )
-                        .padding(horizontal = 12.dp, vertical = 11.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        "▶  Open Now  ›",
-                        color = Color.White,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-            }
-        }
-    }
-}
-
-// New Personal AI OS Dashboard Banner
 @Composable
 private fun PersonalAIOSBanner(onClick: () -> Unit) {
     Box(
@@ -669,7 +517,7 @@ private fun PersonalAIOSBanner(onClick: () -> Unit) {
             .clip(RoundedCornerShape(25.dp))
             .background(
                 Brush.linearGradient(
-                    colors = listOf(
+                    listOf(
                         Color(0xFF17113B),
                         Color(0xFF102B50),
                         Color(0xFF25143E)
@@ -685,10 +533,7 @@ private fun PersonalAIOSBanner(onClick: () -> Unit) {
             .padding(17.dp)
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
-
-            Row(
-                verticalAlignment = Alignment.CenterVertically
-            ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
                     modifier = Modifier
                         .size(43.dp)
@@ -724,26 +569,12 @@ private fun PersonalAIOSBanner(onClick: () -> Unit) {
                     )
                 }
 
-                Box(
-                    modifier = Modifier
-                        .background(
-                            Color(0xFF30204F),
-                            RoundedCornerShape(20.dp)
-                        )
-                        .border(
-                            1.dp,
-                            Purple.copy(alpha = 0.7f),
-                            RoundedCornerShape(20.dp)
-                        )
-                        .padding(horizontal = 10.dp, vertical = 6.dp)
-                ) {
-                    Text(
-                        "NEW",
-                        color = Color(0xFFD6B8FF),
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.ExtraBold
-                    )
-                }
+                Text(
+                    "NEW",
+                    color = Color(0xFFD6B8FF),
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.ExtraBold
+                )
             }
 
             Spacer(Modifier.height(15.dp))
@@ -770,49 +601,154 @@ private fun PersonalAIOSBanner(onClick: () -> Unit) {
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(
-                    modifier = Modifier.weight(1f),
-                    horizontalArrangement = Arrangement.spacedBy(7.dp)
-                ) {
-                    listOf(Orange, Pink, Purple, Blue).forEach { color ->
-                        Box(
-                            Modifier
-                                .size(7.dp)
-                                .background(color, CircleShape)
-                        )
-                    }
-                    Text(
-                        "AI POWERED WORKSPACE",
-                        color = Color(0xFFB9B5FF),
-                        fontSize = 9.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-
-                Box(
+                Text(
+                    "✦ AI POWERED WORKSPACE",
+                    color = Color(0xFFB9B5FF),
+                    fontSize = 9.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.weight(1f)
+                )
+                Text(
+                    "Explore AI OS  ›",
+                    color = White,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold,
                     modifier = Modifier
                         .background(
                             Brush.horizontalGradient(listOf(Orange, Pink, Purple)),
                             RoundedCornerShape(30.dp)
                         )
                         .padding(horizontal = 15.dp, vertical = 10.dp)
-                ) {
-                    Text(
-                        "Explore AI OS  ›",
-                        color = Color.White,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
+                )
             }
         }
     }
 }
 
-// Personal AI Operating System Screen
 @Composable
-private fun PersonalAIOSScreen(onBack: () -> Unit) {
+private fun AIAssistantBanner(onClick: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(225.dp)
+            .clip(RoundedCornerShape(25.dp))
+            .background(
+                Brush.linearGradient(
+                    listOf(
+                        Color(0xFFFFB16B),
+                        Color(0xFFFFD4D9),
+                        Color(0xFFFF83BE)
+                    )
+                )
+            )
+            .clickable { onClick() }
+            .padding(15.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxSize(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(
+                modifier = Modifier
+                    .weight(0.85f)
+                    .fillMaxHeight(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                Text("🤖", fontSize = 76.sp)
+                Text(
+                    "YOUR AI",
+                    color = Color(0xFF51234C),
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.ExtraBold
+                )
+                Text(
+                    "Assistant",
+                    color = Color(0xFF51234C),
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            }
 
+            Spacer(Modifier.width(8.dp))
+
+            Column(
+                modifier = Modifier
+                    .weight(1.3f)
+                    .fillMaxHeight(),
+                verticalArrangement = Arrangement.Center
+            ) {
+                Text(
+                    "✨ NEW EXPERIENCE",
+                    color = Color.White,
+                    fontSize = 9.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier
+                        .background(
+                            Brush.horizontalGradient(listOf(Orange, Pink)),
+                            RoundedCornerShape(30.dp)
+                        )
+                        .padding(horizontal = 11.dp, vertical = 6.dp)
+                )
+
+                Spacer(Modifier.height(9.dp))
+
+                Text(
+                    "AI Voice\nAssistant",
+                    color = Color(0xFF1A1831),
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    lineHeight = 25.sp
+                )
+
+                Spacer(Modifier.height(5.dp))
+
+                Text(
+                    "Your Personal AI\nAssistant for Every Need!",
+                    color = Color(0xFF49364C),
+                    fontSize = 11.sp
+                )
+
+                Spacer(Modifier.height(11.dp))
+
+                Text(
+                    "✓ Talk with AI",
+                    color = Color(0xFF32233A),
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    "✓ Get Instant Answers",
+                    color = Color(0xFF32233A),
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold
+                )
+
+                Spacer(Modifier.height(10.dp))
+
+                Text(
+                    "▶  Open Now  ›",
+                    color = Color.White,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(
+                            Brush.horizontalGradient(listOf(Orange, Pink, Purple)),
+                            RoundedCornerShape(30.dp)
+                        )
+                        .padding(horizontal = 12.dp, vertical = 11.dp)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun PersonalAIOSScreen(
+    onBack: () -> Unit,
+    onOpenCommandCenter: () -> Unit
+) {
     val modules = listOf(
         AIOSModule(
             "AI Command Center",
@@ -863,7 +799,6 @@ private fun PersonalAIOSScreen(onBack: () -> Unit) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(25.dp))
                 .background(
                     Brush.linearGradient(
                         listOf(
@@ -871,7 +806,8 @@ private fun PersonalAIOSScreen(onBack: () -> Unit) {
                             Color(0xFF102E50),
                             Color(0xFF35163F)
                         )
-                    )
+                    ),
+                    RoundedCornerShape(25.dp)
                 )
                 .border(
                     1.dp,
@@ -882,32 +818,19 @@ private fun PersonalAIOSScreen(onBack: () -> Unit) {
         ) {
             Column {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        modifier = Modifier
-                            .size(48.dp)
-                            .background(
-                                Brush.linearGradient(listOf(Orange, Pink, Purple)),
-                                RoundedCornerShape(15.dp)
-                            ),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            Icons.Filled.Star,
-                            contentDescription = null,
-                            tint = Color.White,
-                            modifier = Modifier.size(30.dp)
-                        )
-                    }
-
+                    Icon(
+                        Icons.Filled.Star,
+                        contentDescription = null,
+                        tint = Orange,
+                        modifier = Modifier.size(40.dp)
+                    )
                     Spacer(Modifier.width(12.dp))
-
                     Column {
                         Text(
                             "KAAMIGO X",
                             color = Color(0xFFBDB5FF),
                             fontSize = 10.sp,
-                            fontWeight = FontWeight.Bold,
-                            letterSpacing = 2.sp
+                            fontWeight = FontWeight.Bold
                         )
                         Text(
                             "PERSONAL AI OS",
@@ -932,37 +855,11 @@ private fun PersonalAIOSScreen(onBack: () -> Unit) {
 
                 Text(
                     "One space to organize your digital life, " +
-                            "ideas, tasks and productivity.",
+                        "ideas, tasks and productivity.",
                     color = Color(0xFFBCC9E6),
                     fontSize = 12.sp,
                     lineHeight = 19.sp
                 )
-
-                Spacer(Modifier.height(17.dp))
-
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(
-                            Color.White.copy(alpha = 0.07f),
-                            RoundedCornerShape(13.dp)
-                        )
-                        .padding(12.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        Icons.Filled.AutoAwesome,
-                        contentDescription = null,
-                        tint = Orange
-                    )
-                    Spacer(Modifier.width(9.dp))
-                    Text(
-                        "Your intelligent workspace starts here",
-                        color = White,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                }
             }
         }
 
@@ -972,8 +869,7 @@ private fun PersonalAIOSScreen(onBack: () -> Unit) {
             "YOUR INTELLIGENCE MODULES",
             color = Color(0xFFB8A5FF),
             fontSize = 11.sp,
-            fontWeight = FontWeight.ExtraBold,
-            letterSpacing = 1.5.sp
+            fontWeight = FontWeight.ExtraBold
         )
 
         Spacer(Modifier.height(6.dp))
@@ -996,7 +892,9 @@ private fun PersonalAIOSScreen(onBack: () -> Unit) {
                 AIOSModuleCard(
                     module = module,
                     onClick = {
-                        // Module screens will be implemented individually.
+                        if (module.title == "AI Command Center") {
+                            onOpenCommandCenter()
+                        }
                     }
                 )
 
@@ -1007,45 +905,40 @@ private fun PersonalAIOSScreen(onBack: () -> Unit) {
 
             Spacer(Modifier.height(16.dp))
 
-            Box(
+            Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(
-                        CardDark,
-                        RoundedCornerShape(17.dp)
-                    )
+                    .background(CardDark, RoundedCornerShape(17.dp))
                     .border(
                         1.dp,
                         Color(0xFF34425E),
                         RoundedCornerShape(17.dp)
                     )
-                    .padding(15.dp)
+                    .padding(15.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        Icons.Filled.Lock,
-                        contentDescription = null,
-                        tint = Green,
-                        modifier = Modifier.size(22.dp)
+                Icon(
+                    Icons.Filled.Lock,
+                    contentDescription = null,
+                    tint = Green
+                )
+                Spacer(Modifier.width(10.dp))
+                Column {
+                    Text(
+                        "Privacy Comes First",
+                        color = White,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold
                     )
-                    Spacer(Modifier.width(10.dp))
-                    Column {
-                        Text(
-                            "Privacy Comes First",
-                            color = White,
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Text(
-                            "Your data stays under your control.",
-                            color = Muted,
-                            fontSize = 10.sp
-                        )
-                    }
+                    Text(
+                        "Your data stays under your control.",
+                        color = Muted,
+                        fontSize = 10.sp
+                    )
                 }
             }
 
-            Spacer(Modifier.height(18.dp))
+            Spacer(Modifier.height(15.dp))
 
             Button(
                 onClick = onBack,
@@ -1083,11 +976,9 @@ private fun AIOSModuleCard(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
             .background(
-                Brush.horizontalGradient(
-                    listOf(CardDark, Color(0xFF192640))
-                )
+                Brush.horizontalGradient(listOf(CardDark, Color(0xFF192640))),
+                RoundedCornerShape(18.dp)
             )
             .border(
                 1.dp,
@@ -1133,8 +1024,7 @@ private fun AIOSModuleCard(
             Text(
                 module.subtitle,
                 color = Muted,
-                fontSize = 10.sp,
-                lineHeight = 15.sp
+                fontSize = 10.sp
             )
         }
 
@@ -1147,7 +1037,6 @@ private fun AIOSModuleCard(
     }
 }
 
-// Tool Card
 @Composable
 fun ToolCard(
     tool: ToolItem,
@@ -1233,94 +1122,6 @@ fun ToolCard(
                     modifier = Modifier.size(16.dp)
                 )
             }
-        }
-    }
-}
-
-// Old placeholder screen kept unchanged.
-@Composable
-private fun AIVoiceAssistantScreen(onBack: () -> Unit) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(BG)
-            .padding(22.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        Box(
-            modifier = Modifier
-                .size(150.dp)
-                .background(
-                    Brush.linearGradient(listOf(Purple, Blue, Pink)),
-                    CircleShape
-                ),
-            contentAlignment = Alignment.Center
-        ) {
-            Text("🤖", fontSize = 85.sp)
-        }
-
-        Spacer(Modifier.height(28.dp))
-
-        Text(
-            "Your AI Assistant",
-            color = White,
-            fontSize = 27.sp,
-            fontWeight = FontWeight.ExtraBold
-        )
-
-        Spacer(Modifier.height(10.dp))
-
-        Text(
-            "Meet your personal AI voice assistant.\n" +
-                    "A smarter way to get things done.",
-            color = Muted,
-            fontSize = 14.sp,
-            textAlign = TextAlign.Center,
-            lineHeight = 22.sp
-        )
-
-        Spacer(Modifier.height(25.dp))
-
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(CardDark, RoundedCornerShape(18.dp))
-                .padding(18.dp)
-        ) {
-            Column {
-                Text(
-                    "✨ Coming Soon",
-                    color = Orange,
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold
-                )
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    "AI Chat, Voice Conversation, Smart Answers " +
-                            "और अन्य AI सुविधाएँ जल्द यहाँ उपलब्ध होंगी।",
-                    color = Muted,
-                    fontSize = 13.sp,
-                    lineHeight = 21.sp
-                )
-            }
-        }
-
-        Spacer(Modifier.height(25.dp))
-
-        Button(
-            onClick = onBack,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(55.dp),
-            shape = RoundedCornerShape(15.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = Orange)
-        ) {
-            Text(
-                "Back to Dashboard",
-                color = Color.Black,
-                fontWeight = FontWeight.Bold
-            )
         }
     }
 }
