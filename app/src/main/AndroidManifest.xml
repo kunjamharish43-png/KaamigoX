@@ -1,6 +1,10 @@
 
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- Internet for Offline AI model download and Gemini -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- Existing Speech to Text permission -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
 
     <queries>
