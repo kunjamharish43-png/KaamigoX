@@ -149,7 +149,7 @@ object OfflineAIEngine {
                     activeConversation
                         .sendMessageAsync(prompt)
                         .collect { message ->
-                            val answer = message.text
+                            val answer = message.toString()
 
                             if (answer.isNotEmpty()) {
                                 mainHandler.post {
