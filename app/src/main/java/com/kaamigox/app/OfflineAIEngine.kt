@@ -1,0 +1,185 @@
+
+package com.kaamigox.app
+
+import android.content.Context
+import android.os.Handler
+import android.os.Looper
+import android.util.Log
+import com.google.ai.edge.litertlm.Backend
+import com.google.ai.edge.litertlm.Contents
+import com.google.ai.edge.litertlm.Conversation
+import com.google.ai.edge.litertlm.ConversationConfig
+import com.google.ai.edge.litertlm.Engine
+import com.google.ai.edge.litertlm.EngineConfig
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.runBlocking
+import java.io.File
+import java.util.concurrent.Executors
+
+object OfflineAIEngine {
+
+    private const val TAG = "KaamigoOfflineAI"
+
+    private val executor = Executors.newSingleThreadExecutor()
+    private val mainHandler = Handler(Looper.getMainLooper())
+
+    private var engine: Engine? = null
+    private var conversation: Conversation? = null
+
+    @Volatile
+    var isReady: Boolean = false
+        private set
+
+    @Volatile
+    var isBusy: Boolean = false
+        private set
+
+    fun loadModel(
+        context: Context,
+        modelFile: File,
+        onStatus: (String) -> Unit
+    ) {
+        executor.execute {
+            try {
+                if (isReady) {
+                    mainHandler.post {
+                        onStatus("Offline AI तैयार है")
+                    }
+                    return@execute
+                }
+
+                mainHandler.post {
+                    onStatus("Offline AI मॉडल जाँच रहा है...")
+                }
+
+                if (!modelFile.exists() || modelFile.length() == 0L) {
+                    mainHandler.post {
+                        onStatus("AI मॉडल डाउनलोड करना बाकी है")
+                    }
+                    return@execute
+                }
+
+                val config = EngineConfig(
+                    modelPath = modelFile.absolutePath,
+                    backend = Backend.CPU(),
+                    cacheDir = context.cacheDir.absolutePath
+                )
+
+                val newEngine = Engine(config)
+
+                newEngine.initialize()
+
+                engine = newEngine
+
+                conversation = newEngine.createConversation(
+                    ConversationConfig(
+                        systemInstruction = Contents.of(
+                            """
+                            You are Kaamigo X AI, a helpful personal assistant.
+
+                            Understand Hindi and English.
+                            Reply in the same language as the user.
+                            Give clear, useful and accurate answers.
+                            Keep simple answers short.
+                            Never claim that you performed an action
+                            unless the app actually completed it.
+                            Ask permission before sensitive actions.
+                            """.trimIndent()
+                        )
+                    )
+                )
+
+                isReady = true
+
+                mainHandler.post {
+                    onStatus("Offline AI तैयार है!")
+                }
+
+            } catch (e: Exception) {
+                Log.e(TAG, "Model loading failed", e)
+
+                isReady = false
+
+                mainHandler.post {
+                    onStatus(
+                        "Offline AI शुरू नहीं हुआ: ${e.message}"
+                    )
+                }
+            }
+        }
+    }
+
+    fun sendMessage(
+        prompt: String,
+        onChunk: (String) -> Unit,
+        onComplete: () -> Unit,
+        onError: (String) -> Unit
+    ) {
+        if (prompt.isBlank()) return
+
+        executor.execute {
+            if (!isReady || conversation == null) {
+                mainHandler.post {
+                    onError("पहले Offline AI मॉडल लोड करें")
+                }
+                return@execute
+            }
+
+            if (isBusy) {
+                mainHandler.post {
+                    onError("AI अभी दूसरा जवाब तैयार कर रहा है")
+                }
+                return@execute
+            }
+
+            isBusy = true
+
+            try {
+                runBlocking {
+                    conversation!!
+                        .sendMessageAsync(prompt)
+                        .collect { chunk ->
+                            val answer = chunk.toString()
+
+                            mainHandler.post {
+                                onChunk(answer)
+                            }
+                        }
+                }
+
+                mainHandler.post {
+                    onComplete()
+                }
+
+            } catch (e: Exception) {
+                Log.e(TAG, "Message failed", e)
+
+                mainHandler.post {
+                    onError(
+                        e.message ?: "जवाब तैयार नहीं हो पाया"
+                    )
+                }
+
+            } finally {
+                isBusy = false
+            }
+        }
+    }
+
+    fun close() {
+        executor.execute {
+            try {
+                isReady = false
+
+                conversation?.close()
+                conversation = null
+
+                engine?.close()
+                engine = null
+
+            } catch (e: Exception) {
+                Log.e(TAG, "Close failed", e)
+            }
+        }
+    }
+}
