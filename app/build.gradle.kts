@@ -104,5 +104,5 @@ dependencies {
     implementation("com.google.firebase:firebase-appcheck-playintegrity")
 
     // Offline AI Engine - LiteRT-LM
-    implementation("com.google.ai.edge.litertlm:litertlm-android:0.18.0")
+    implementation("com.google.ai.edge.litertlm:litertlm-android:0.16.1")
 }
