@@ -27,11 +27,11 @@ object OfflineAIEngine {
     private var conversation: Conversation? = null
 
     @Volatile
-    var isReady: Boolean = false
+    var isReady = false
         private set
 
     @Volatile
-    var isBusy: Boolean = false
+    var isBusy = false
         private set
 
     fun loadModel(
@@ -49,12 +49,12 @@ object OfflineAIEngine {
                 }
 
                 mainHandler.post {
-                    onStatus("Offline AI मॉडल जाँच रहा है...")
+                    onStatus("मॉडल जाँच रहा है...")
                 }
 
                 if (!modelFile.exists() || modelFile.length() == 0L) {
                     mainHandler.post {
-                        onStatus("AI मॉडल डाउनलोड करना बाकी है")
+                        onStatus("AI मॉडल अभी डाउनलोड नहीं हुआ है")
                     }
                     return@execute
                 }
@@ -62,33 +62,33 @@ object OfflineAIEngine {
                 val config = EngineConfig(
                     modelPath = modelFile.absolutePath,
                     backend = Backend.CPU(),
-                    cacheDir = context.cacheDir.absolutePath
+                    cacheDir = context.applicationContext.cacheDir.absolutePath
                 )
 
                 val newEngine = Engine(config)
 
                 newEngine.initialize()
 
-                engine = newEngine
-
-                conversation = newEngine.createConversation(
-                    ConversationConfig(
-                        systemInstruction = Contents.of(
-                            """
-                            You are Kaamigo X AI, a helpful personal assistant.
-
-                            Understand Hindi and English.
-                            Reply in the same language as the user.
-                            Give clear, useful and accurate answers.
-                            Keep simple answers short.
-                            Never claim that you performed an action
-                            unless the app actually completed it.
-                            Ask permission before sensitive actions.
-                            """.trimIndent()
+                val newConversation =
+                    newEngine.createConversation(
+                        ConversationConfig(
+                            systemInstruction = Contents.of(
+                                """
+                                You are Kaamigo X AI.
+                                You are a helpful personal assistant.
+                                Understand Hindi and English.
+                                Reply in the same language as the user.
+                                Give clear and useful answers.
+                                Never claim an action was completed
+                                unless the app actually completed it.
+                                Ask permission before sensitive actions.
+                                """.trimIndent()
+                            )
                         )
                     )
-                )
 
+                engine = newEngine
+                conversation = newConversation
                 isReady = true
 
                 mainHandler.post {
@@ -98,11 +98,19 @@ object OfflineAIEngine {
             } catch (e: Exception) {
                 Log.e(TAG, "Model loading failed", e)
 
+                try {
+                    conversation?.close()
+                    engine?.close()
+                } catch (_: Exception) {
+                }
+
+                conversation = null
+                engine = null
                 isReady = false
 
                 mainHandler.post {
                     onStatus(
-                        "Offline AI शुरू नहीं हुआ: ${e.message}"
+                        "Offline AI Error: ${e.message ?: "Unknown error"}"
                     )
                 }
             }
@@ -118,16 +126,18 @@ object OfflineAIEngine {
         if (prompt.isBlank()) return
 
         executor.execute {
-            if (!isReady || conversation == null) {
+            val activeConversation = conversation
+
+            if (!isReady || activeConversation == null) {
                 mainHandler.post {
-                    onError("पहले Offline AI मॉडल लोड करें")
+                    onError("पहले Offline AI मॉडल डाउनलोड और लोड करें")
                 }
                 return@execute
             }
 
             if (isBusy) {
                 mainHandler.post {
-                    onError("AI अभी दूसरा जवाब तैयार कर रहा है")
+                    onError("AI अभी व्यस्त है")
                 }
                 return@execute
             }
@@ -136,13 +146,15 @@ object OfflineAIEngine {
 
             try {
                 runBlocking {
-                    conversation!!
+                    activeConversation
                         .sendMessageAsync(prompt)
-                        .collect { chunk ->
-                            val answer = chunk.toString()
+                        .collect { message ->
+                            val answer = message.text
 
-                            mainHandler.post {
-                                onChunk(answer)
+                            if (answer.isNotEmpty()) {
+                                mainHandler.post {
+                                    onChunk(answer)
+                                }
                             }
                         }
                 }
@@ -152,7 +164,7 @@ object OfflineAIEngine {
                 }
 
             } catch (e: Exception) {
-                Log.e(TAG, "Message failed", e)
+                Log.e(TAG, "Message generation failed", e)
 
                 mainHandler.post {
                     onError(
@@ -178,7 +190,7 @@ object OfflineAIEngine {
                 engine = null
 
             } catch (e: Exception) {
-                Log.e(TAG, "Close failed", e)
+                Log.e(TAG, "Engine close failed", e)
             }
         }
     }
