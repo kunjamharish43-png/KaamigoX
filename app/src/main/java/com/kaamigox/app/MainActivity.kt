@@ -114,7 +114,8 @@ fun KaamigoApp() {
             ToolItem("Text to Speech", Icons.Filled.VolumeUp)
         ),
         "AI Tools" to listOf(
-            ToolItem("AI Voice Assistant", Icons.Filled.Mic)
+            ToolItem("AI Voice Assistant", Icons.Filled.Mic),
+            ToolItem("Offline AI Setup", Icons.Filled.Memory)
         )
     )
 
@@ -187,6 +188,10 @@ fun KaamigoApp() {
                     )
 
                     "AI Voice Assistant" -> GeminiAssistantScreen()
+
+                    "Offline AI Setup" -> OfflineAISetupScreen(
+                        onBack = { selectedTool = "" }
+                    )
 
                     "Personal AI Operating System" -> PersonalAIOSScreen(
                         onBack = { selectedTool = "" },
@@ -364,6 +369,14 @@ fun KaamigoApp() {
                             }
                         )
 
+                        Spacer(Modifier.height(12.dp))
+
+                        OfflineAISetupBanner(
+                            onClick = {
+                                selectedTool = "Offline AI Setup"
+                            }
+                        )
+
                         Spacer(Modifier.height(25.dp))
 
                         OutlinedTextField(
@@ -505,6 +518,77 @@ fun KaamigoApp() {
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun OfflineAISetupBanner(onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(22.dp))
+            .background(
+                Brush.linearGradient(
+                    listOf(
+                        Color(0xFF123C38),
+                        Color(0xFF142D49),
+                        Color(0xFF251B46)
+                    )
+                )
+            )
+            .border(
+                1.dp,
+                Green.copy(alpha = 0.5f),
+                RoundedCornerShape(22.dp)
+            )
+            .clickable { onClick() }
+            .padding(18.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = Modifier
+                .size(55.dp)
+                .background(
+                    Green.copy(alpha = 0.15f),
+                    RoundedCornerShape(16.dp)
+                ),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                Icons.Filled.Memory,
+                contentDescription = "Offline AI",
+                tint = Green,
+                modifier = Modifier.size(34.dp)
+            )
+        }
+
+        Spacer(Modifier.width(14.dp))
+
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                "OFFLINE INTELLIGENCE",
+                color = Green,
+                fontSize = 9.sp,
+                fontWeight = FontWeight.Bold
+            )
+            Text(
+                "Offline AI Assistant",
+                color = White,
+                fontSize = 17.sp,
+                fontWeight = FontWeight.ExtraBold
+            )
+            Text(
+                "Download and use AI on your device",
+                color = Muted,
+                fontSize = 11.sp
+            )
+        }
+
+        Icon(
+            Icons.Filled.ArrowForward,
+            contentDescription = "Open",
+            tint = Green
+        )
     }
 }
 
@@ -1064,6 +1148,7 @@ fun ToolCard(
         "Speech to Text" -> Blue
         "Text to Speech" -> Purple
         "AI Voice Assistant" -> Pink
+        "Offline AI Setup" -> Green
         else -> Orange
     }
 
